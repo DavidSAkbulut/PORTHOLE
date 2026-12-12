@@ -13,7 +13,7 @@ android {
         applicationId = "com.davidsakbulut.porthole"
         minSdk = 23
         targetSdk = 36
-        versionCode = 9
+        versionCode = 10
         versionName = "1.2.2"
     }
 
