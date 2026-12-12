@@ -10,7 +10,8 @@ pub const SERVICE_UUID: &str = "7a8b0c6e-5d2f-4c1a-9e3b-504f5254484f";
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 const SERVICE_UUID_U128: u128 = 0x7a8b0c6e_5d2f_4c1a_9e3b_504f5254484f;
 
-static BRIDGE: Mutex<Option<String>> = Mutex::new(None);
+/// This PC's Bluetooth address and the RFCOMM channel the bridge listens on.
+static BRIDGE: Mutex<Option<(String, u32)>> = Mutex::new(None);
 
 /// Starts the RFCOMM bridge once and returns this PC's Bluetooth address
 /// (`AA:BB:CC:DD:EE:FF`), which goes into the pairing QR code. A failure is
@@ -19,12 +20,18 @@ pub fn start(agent_port: u16) -> Result<String> {
     let mut running = BRIDGE
         .lock()
         .map_err(|_| anyhow::anyhow!("Bluetooth durumu bozuk"))?;
-    if let Some(address) = running.as_ref() {
+    if let Some((address, _)) = running.as_ref() {
         return Ok(address.clone());
     }
-    let address = imp::start(agent_port)?;
-    *running = Some(address.clone());
+    let (address, channel) = imp::start(agent_port)?;
+    *running = Some((address.clone(), channel));
     Ok(address)
+}
+
+/// The RFCOMM channel of the running bridge. It goes into the pairing QR
+/// code, so a phone that cannot find the service by SDP connects to it directly.
+pub fn channel() -> Option<u32> {
+    BRIDGE.lock().ok()?.as_ref().map(|(_, channel)| *channel)
 }
 
 pub fn format_address(addr: u64) -> String {
@@ -60,7 +67,7 @@ mod imp {
         format!("WSA hata {}", unsafe { WSAGetLastError().0 })
     }
 
-    pub fn start(agent_port: u16) -> Result<String> {
+    pub fn start(agent_port: u16) -> Result<(String, u32)> {
         unsafe {
             let mut data = WSADATA::default();
             let _ = WSAStartup(0x0202, &mut data);
@@ -96,7 +103,7 @@ mod imp {
             let channel = bound.port;
             info!("Bluetooth RFCOMM listening on {address} channel {channel}");
             thread::spawn(move || accept_loop(server, agent_port));
-            Ok(address)
+            Ok((address, channel))
         }
     }
 
@@ -190,7 +197,7 @@ mod imp {
 
 #[cfg(not(target_os = "windows"))]
 mod imp {
-    pub fn start(_agent_port: u16) -> anyhow::Result<String> {
+    pub fn start(_agent_port: u16) -> anyhow::Result<(String, u32)> {
         anyhow::bail!("Bluetooth bağlantısı şimdilik yalnızca Windows'ta destekleniyor")
     }
 }

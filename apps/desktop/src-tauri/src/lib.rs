@@ -170,7 +170,13 @@ async fn pairing_qr(
             }
         }
     };
-    let url = host.map(|h| pairing::pairing_url(transport, &h, port(), &token));
+    let url = host.map(|h| {
+        let url = pairing::pairing_url(transport, &h, port(), &token);
+        match (transport, agent_core::bluetooth::channel()) {
+            (Transport::Bluetooth, Some(ch)) => format!("{url}&ch={ch}"),
+            _ => url,
+        }
+    });
     let qr = url.as_deref().and_then(qr_svg);
     Ok(Pairing {
         transport,

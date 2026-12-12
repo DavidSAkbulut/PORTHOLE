@@ -43,5 +43,9 @@ class PairingTest {
         assertEquals("AA:BB:CC:11:22:33", p.host)
         assertTrue(p.socketUrl("x", bridgePort = 40123).startsWith("ws://127.0.0.1:40123/ws?token="))
         assertNull(Pairing.parse("porthole://pair?t=bluetooth&host=192.168.1.5&token=$token"))
+        assertEquals(0, p.channel)
+        val withChannel = Pairing.parse("porthole://pair?t=bluetooth&host=AA%3ABB%3ACC%3A11%3A22%3A33&token=$token&ch=4")!!
+        assertEquals(4, withChannel.channel)
+        assertEquals(0, Pairing.parse("porthole://pair?t=bluetooth&host=AA%3ABB%3ACC%3A11%3A22%3A33&token=$token&ch=99")!!.channel)
     }
 }

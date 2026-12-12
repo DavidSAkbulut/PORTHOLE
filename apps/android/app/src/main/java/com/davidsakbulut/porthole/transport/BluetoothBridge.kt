@@ -33,7 +33,7 @@ class BluetoothBridge(private val context: Context) {
      */
     @SuppressLint("MissingPermission")
     @Synchronized
-    fun start(address: String): Int {
+    fun start(address: String, channel: Int = 0): Int {
         stop()
         val adapter = context.getSystemService(BluetoothManager::class.java)?.adapter
             ?: throw IOException("Bu telefonda Bluetooth yok")
@@ -45,7 +45,7 @@ class BluetoothBridge(private val context: Context) {
         thread(name = "bt-bridge", isDaemon = true) {
             while (!listener.isClosed) {
                 val local = runCatching { listener.accept() }.getOrNull() ?: break
-                val remote = runCatching { open(adapter, device) }
+                val remote = runCatching { open(adapter, device, channel) }
                     .onFailure {
                         lastError = "PC'ye Bluetooth ile ulaşılamadı (${it.message ?: it.javaClass.simpleName}). " +
                             "PC'de Bluetooth açık olmalı ve PC ajanında Bluetooth seçili olmalı"
@@ -61,21 +61,46 @@ class BluetoothBridge(private val context: Context) {
     }
 
     /**
-     * Opens the RFCOMM channel found by SDP. A paired PC takes the secure
-     * socket; one that is not paired (or refuses) gets the insecure one, which
-     * needs no pairing prompt.
+     * Opens the PC's RFCOMM socket, trying in turn: the service found by SDP
+     * (secure, then insecure, which needs no pairing prompt), then the channel
+     * from the QR code directly, for PCs whose SDP record the phone cannot see.
+     * Fails with every attempt's reason.
      */
     @SuppressLint("MissingPermission")
-    private fun open(adapter: android.bluetooth.BluetoothAdapter, device: android.bluetooth.BluetoothDevice): BluetoothSocket {
+    private fun open(
+        adapter: android.bluetooth.BluetoothAdapter,
+        device: android.bluetooth.BluetoothDevice,
+        channel: Int,
+    ): BluetoothSocket {
         // Discovery slows RFCOMM down; cancelling needs BLUETOOTH_SCAN on newer phones.
         runCatching { adapter.cancelDiscovery() }
-        val secure = runCatching {
-            device.createRfcommSocketToServiceRecord(SERVICE_UUID).also { it.connect() }
+        val attempts = buildList<Pair<String, () -> BluetoothSocket>> {
+            add("SDP" to { device.createRfcommSocketToServiceRecord(SERVICE_UUID) })
+            add("SDP güvensiz" to { device.createInsecureRfcommSocketToServiceRecord(SERVICE_UUID) })
+            if (channel > 0) {
+                add("kanal $channel" to { onChannel(device, "createRfcommSocket", channel) })
+                add("kanal $channel güvensiz" to { onChannel(device, "createInsecureRfcommSocket", channel) })
+            }
         }
-        return secure.getOrElse {
-            device.createInsecureRfcommSocketToServiceRecord(SERVICE_UUID).also { it.connect() }
+        val failures = mutableListOf<String>()
+        for ((label, make) in attempts) {
+            var socket: BluetoothSocket? = null
+            try {
+                socket = make()
+                socket.connect()
+                return socket
+            } catch (e: Exception) {
+                runCatching { socket?.close() }
+                val cause = (e as? java.lang.reflect.InvocationTargetException)?.targetException ?: e
+                failures += "$label: ${cause.message ?: cause.javaClass.simpleName}"
+            }
         }
+        throw IOException(failures.joinToString("; "))
     }
+
+    /** BluetoothDevice's hidden socket-on-a-channel factory (no SDP lookup). */
+    private fun onChannel(device: android.bluetooth.BluetoothDevice, method: String, channel: Int): BluetoothSocket =
+        device.javaClass.getMethod(method, Int::class.javaPrimitiveType).invoke(device, channel) as BluetoothSocket
 
     private fun pump(local: Socket, remote: BluetoothSocket) {
         synchronized(this) { open += local; open += remote }

@@ -11,6 +11,8 @@ data class Pairing(
     val port: Int,
     val token: String,
     val name: String,
+    /** RFCOMM channel of the PC's Bluetooth bridge (0 = unknown, find it by SDP). */
+    val channel: Int = 0,
 ) {
     val isUsb get() = transport == "usb"
     val isBluetooth get() = transport == "bluetooth"
@@ -46,7 +48,8 @@ data class Pairing(
             val transport = query["t"]?.lowercase()?.takeIf { it in setOf("wifi", "usb", "bluetooth") } ?: "wifi"
             if (transport == "bluetooth" && !MAC.matches(host)) return null
             val name = query["name"]?.take(40)?.takeIf { it.isNotBlank() } ?: host
-            return Pairing(transport, host, port, token, name)
+            val channel = query["ch"]?.toIntOrNull()?.takeIf { it in 1..30 } ?: 0
+            return Pairing(transport, host, port, token, name, channel)
         }
 
         private val MAC = Regex("^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$")

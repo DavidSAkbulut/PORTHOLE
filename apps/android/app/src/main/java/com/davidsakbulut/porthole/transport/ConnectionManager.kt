@@ -75,7 +75,7 @@ class ConnectionManager(private val bluetooth: BluetoothBridge) {
         _state.value = ConnState.Connecting(pairing)
         val device = "${Build.MANUFACTURER} ${Build.MODEL}".trim()
         val bridgePort = if (pairing.isBluetooth) {
-            runCatching { bluetooth.start(pairing.host) }.getOrElse { e ->
+            runCatching { bluetooth.start(pairing.host, pairing.channel) }.getOrElse { e ->
                 _state.value = ConnState.Failed(pairing, e.message ?: "Bluetooth başlatılamadı", unauthorized = false)
                 return
             }

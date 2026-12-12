@@ -23,6 +23,7 @@ class SettingsStore(context: Context) {
             port = prefs.getInt("port", Pairing.DEFAULT_PORT),
             token = token,
             name = prefs.getString("name", host) ?: host,
+            channel = prefs.getInt("channel", 0),
         )
     }
 
@@ -33,11 +34,12 @@ class SettingsStore(context: Context) {
             .putInt("port", p.port)
             .putString("token", p.token)
             .putString("name", p.name)
+            .putInt("channel", p.channel)
             .apply()
     }
 
     fun clearPairing() {
-        prefs.edit().remove("transport").remove("host").remove("port").remove("token").remove("name").apply()
+        prefs.edit().remove("transport").remove("host").remove("port").remove("token").remove("name").remove("channel").apply()
     }
 
     fun loadSettings() = Settings(

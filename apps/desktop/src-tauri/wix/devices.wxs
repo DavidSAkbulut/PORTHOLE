@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PORTHOLE MSI: after the files are in place, install what the phone needs on the PC side,
+  the bundled Virtual Display Driver (Extend, two monitors) and PORTHOLE Camera (Windows 11),
+  as the NSIS installer's hook does. The MSI already runs elevated, so the agent installs
+  them directly (no second UAC prompt). A failure does not undo the install: the agent's
+  Ekran and Kamera tabs can install them later.
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Fragment>
+    <!-- Referenced from tauri.conf.json (componentGroupRefs), which links this fragment in. -->
+    <ComponentGroup Id="PortholeDevices" />
+    <CustomAction Id="PortholeInstallDevices"
+                  FileKey="Path"
+                  ExeCommand="--install-devices &quot;[INSTALLDIR]vdd&quot; &quot;[INSTALLDIR]vcam\porthole_vcam.dll&quot;"
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="ignore" />
+    <InstallExecuteSequence>
+      <Custom Action="PortholeInstallDevices" Before="InstallFinalize">NOT REMOVE</Custom>
+    </InstallExecuteSequence>
+  </Fragment>
+</Wix>

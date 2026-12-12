@@ -43,6 +43,14 @@
     "windows": {
       "nsis": {
         "installerHooks": "nsis-hooks.nsh"
+      },
+      "wix": {
+        "fragmentPaths": [
+          "wix/devices.wxs"
+        ],
+        "componentGroupRefs": [
+          "PortholeDevices"
+        ]
       }
     }
   }

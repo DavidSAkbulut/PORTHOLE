@@ -35,6 +35,11 @@ throwaway key); this build replaces them.
   the camera now sends 4 small frames a second, the screen 2, old media frames are dropped
   instead of queued, and the error says why the link ended
 - Bluetooth falls back to an unauthenticated RFCOMM socket when the secure one is refused
+- **Bluetooth could not reach the PC**: the pairing QR code now carries the bridge's RFCOMM
+  channel (`ch=`), and the phone connects to it directly when it cannot find the service by
+  SDP. The error lists every attempt. Scan the Bluetooth QR code again once
+- **The MSI did not install the virtual display driver or PORTHOLE Camera**: it now runs the
+  same device setup as the NSIS installer, elevated, before it finishes
 - **The app crashed on every start (since 1.2.1)**: the view model started its camera and
   microphone coroutines before the camera controller field was set, so `CameraController.frames`
   was read from a null field. The start-up code now runs after every field is initialised
@@ -177,4 +182,4 @@ throwaway key); this build replaces them.
 - GitHub Actions CI for Rust, Android, frontend
 - Architecture Decision Records (ADR-001 through ADR-005)
 
-[Unreleased]: https://github.com/smyrna-pergamum/android-desktop-companion/compare/HEAD
+[Unreleased]: https://github.com/DavidSAkbulut/android-desktop-companion/compare/HEAD
