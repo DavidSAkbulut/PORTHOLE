@@ -95,7 +95,7 @@ export const de = {
   "many.fine": "Das Handy, das die Anzeige zuerst öffnet, wählt den Modus; die anderen sehen dasselbe Bild.",
   "get.title": "Zwei Dateien, ein QR-Code",
   "get.qrcap": "Scannen, um diese Seite auf dem Handy zu öffnen.",
-  "get.qralt": "Adresse dieser Seite: smyrna-pergamum.github.io/PORTHOLE",
+  "get.qralt": "Adresse dieser Seite: davidsakbulut.github.io/PORTHOLE",
   "get.android": "Android-App",
   "get.android.meta": "APK, 3,2 MB, ab Android 6.0",
   "get.android.btn": "APK herunterladen",

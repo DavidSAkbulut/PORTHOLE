@@ -20,7 +20,7 @@ version = "1.2.2"
 edition = "2024"
 authors = ["davidsakbulut"]
 license = "MIT"
-repository = "https://github.com/smyrna-pergamum/PORTHOLE"
+repository = "https://github.com/DavidSAkbulut/PORTHOLE"
 
 [workspace.dependencies]
 tokio = { version = "1", features = ["full"] }

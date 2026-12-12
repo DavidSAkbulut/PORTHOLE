@@ -95,7 +95,7 @@ export const tr = {
   "many.fine": "Ekranı ilk açan telefon modu seçer; sonrakiler aynı görüntüyü izler.",
   "get.title": "İki dosya, bir QR kod",
   "get.qrcap": "Telefonla okut, bu sayfa telefonda açılsın.",
-  "get.qralt": "Bu sitenin adresi: smyrna-pergamum.github.io/PORTHOLE",
+  "get.qralt": "Bu sitenin adresi: davidsakbulut.github.io/PORTHOLE",
   "get.android": "Android uygulaması",
   "get.android.meta": "APK, 3,2 MB, Android 6.0 ve üzeri",
   "get.android.btn": "APK’yı indir",

@@ -8,14 +8,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/smyrna-pergamum/PORTHOLE/releases/latest">
-    <img src="https://img.shields.io/github/v/release/smyrna-pergamum/PORTHOLE?color=4fc3a1&label=Release" alt="Latest Release"/>
+  <a href="https://github.com/DavidSAkbulut/PORTHOLE/releases/latest">
+    <img src="https://img.shields.io/github/v/release/DavidSAkbulut/PORTHOLE?color=4fc3a1&label=Release" alt="Latest Release"/>
   </a>
-  <a href="https://github.com/smyrna-pergamum/PORTHOLE/actions/workflows/ci-rust.yml">
-    <img src="https://github.com/smyrna-pergamum/PORTHOLE/actions/workflows/ci-rust.yml/badge.svg" alt="CI Rust"/>
+  <a href="https://github.com/DavidSAkbulut/PORTHOLE/actions/workflows/ci-rust.yml">
+    <img src="https://github.com/DavidSAkbulut/PORTHOLE/actions/workflows/ci-rust.yml/badge.svg" alt="CI Rust"/>
   </a>
-  <a href="https://github.com/smyrna-pergamum/PORTHOLE/actions/workflows/ci-android.yml">
-    <img src="https://github.com/smyrna-pergamum/PORTHOLE/actions/workflows/ci-android.yml/badge.svg" alt="CI Android"/>
+  <a href="https://github.com/DavidSAkbulut/PORTHOLE/actions/workflows/ci-android.yml">
+    <img src="https://github.com/DavidSAkbulut/PORTHOLE/actions/workflows/ci-android.yml/badge.svg" alt="CI Android"/>
   </a>
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/License-MIT-teal.svg" alt="License: MIT"/>
@@ -27,7 +27,7 @@
 
 ---
 
-**Website:** [smyrna-pergamum.github.io/PORTHOLE](https://smyrna-pergamum.github.io/PORTHOLE/)
+**Website:** [davidsakbulut.github.io/PORTHOLE](https://davidsakbulut.github.io/PORTHOLE/)
 
 ## Screenshots
 
@@ -65,11 +65,11 @@
 ## Website & QR
 
 <p align="center">
-  <a href="https://smyrna-pergamum.github.io/PORTHOLE/">
-    <img src="assets/qr-website.svg" width="140" alt="QR code — smyrna-pergamum.github.io/PORTHOLE"/>
+  <a href="https://davidsakbulut.github.io/PORTHOLE/">
+    <img src="assets/qr-website.svg" width="140" alt="QR code — davidsakbulut.github.io/PORTHOLE"/>
   </a>
   <br/>
-  <sub><a href="https://smyrna-pergamum.github.io/PORTHOLE/">smyrna-pergamum.github.io/PORTHOLE</a></sub>
+  <sub><a href="https://davidsakbulut.github.io/PORTHOLE/">davidsakbulut.github.io/PORTHOLE</a></sub>
 </p>
 
 ---
@@ -82,7 +82,7 @@
 | Windows | `PORTHOLE_x64-setup.exe` | NSIS portable installer |
 | Android | `app-release.apk` | Sideload (API 23+, Android 6+) |
 
-**[→ Latest Release](https://github.com/smyrna-pergamum/PORTHOLE/releases/latest)**
+**[→ Latest Release](https://github.com/DavidSAkbulut/PORTHOLE/releases/latest)**
 
 **Android sideload:**
 ```bash

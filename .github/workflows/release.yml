@@ -124,7 +124,7 @@ jobs:
             ```
 
             ### Changelog
-            See [CHANGELOG](https://github.com/smyrna-pergamum/PORTHOLE/blob/main/CHANGELOG.md) for details.
+            See [CHANGELOG](https://github.com/DavidSAkbulut/PORTHOLE/blob/main/CHANGELOG.md) for details.
           files: dist/**/*
           draft: false
           prerelease: ${{ contains(github.ref_name, '-') }}

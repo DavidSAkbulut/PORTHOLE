@@ -22,7 +22,7 @@
 
 **Do NOT open a public GitHub issue for security vulnerabilities.**
 
-Report via [GitHub Security Advisories](https://github.com/smyrna-pergamum/android-desktop-companion/security/advisories/new).
+Report via [GitHub Security Advisories](https://github.com/DavidSAkbulut/android-desktop-companion/security/advisories/new).
 
 Include:
 - Description and impact
