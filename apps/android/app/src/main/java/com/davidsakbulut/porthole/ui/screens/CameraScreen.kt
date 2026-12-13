@@ -18,7 +18,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.davidsakbulut.porthole.R
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.davidsakbulut.porthole.camera.Facing
@@ -39,34 +41,34 @@ fun CameraScreen(vm: AppViewModel) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        ScreenTitle("Kamera", "Telefon kamerasını PC'ye yayınla") {
+        ScreenTitle(stringResource(R.string.title_camera), stringResource(R.string.camera_subtitle)) {
             when {
-                cam.active -> Badge("CANLI", Teal500, Teal500.copy(alpha = 0.15f), Teal500.copy(alpha = 0.3f))
-                cam.starting -> Badge("AÇILIYOR", Amber400, Navy800, Navy600)
-                else -> Badge("KAPALI", Slate400, Navy800, Navy600)
+                cam.active -> Badge(stringResource(R.string.badge_live), Teal500, Teal500.copy(alpha = 0.15f), Teal500.copy(alpha = 0.3f))
+                cam.starting -> Badge(stringResource(R.string.badge_starting), Amber400, Navy800, Navy600)
+                else -> Badge(stringResource(R.string.badge_off), Slate400, Navy800, Navy600)
             }
         }
 
         CameraPreview(vm, cam.active, cam.facing == Facing.FRONT)
 
-        SectionLabel("Kamera seçimi")
+        SectionLabel(stringResource(R.string.camera_choice))
         if (lenses.isNotEmpty()) {
             Segmented(
-                options = lenses.map { it.label },
+                options = lenses.map { stringResource(it.label) },
                 selected = lenses.indexOf(cam.facing).coerceAtLeast(0),
                 onSelect = { vm.switchCamera(lenses[it]) },
                 modifier = Modifier.fillMaxWidth(),
                 fill = true,
             )
         } else {
-            MonoText("Bu telefonda kamera bulunamadı", Rose400, 11.sp)
+            MonoText(stringResource(R.string.camera_none), Rose400, 11.sp)
         }
 
         StreamToggle(
             running = cam.active,
             enabled = connected && lenses.isNotEmpty() && !cam.starting,
-            startLabel = "Yayını başlat",
-            stopLabel = "Yayını durdur",
+            startLabel = stringResource(R.string.camera_start),
+            stopLabel = stringResource(R.string.camera_stop),
             startIcon = Icons.Outlined.PhotoCamera,
             stopIcon = Icons.Outlined.Stop,
         ) { if (cam.active) vm.stopCamera() else vm.startCamera() }
@@ -75,18 +77,20 @@ fun CameraScreen(vm: AppViewModel) {
             PCard(onClick = { vm.switchCamera() }, padding = 12.dp) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Outlined.Cameraswitch, null, tint = Teal500)
-                    Text("Ön / arka kamerayı değiştir", color = Slate100, fontSize = 13.sp)
+                    Text(stringResource(R.string.camera_switch), color = Slate100, fontSize = 13.sp)
                 }
             }
         }
 
         cam.error?.let { MonoText(it, Rose400, 11.sp) }
         Text(
-            when {
-                !connected -> "Önce PC'ye bağlanın. Kamera, PC'deki PORTHOLE Agent → Kamera sekmesinde görünür."
-                cam.active -> "PC'deki PORTHOLE Agent → Kamera sekmesinde canlı izleniyor. Kamerayı oradan da açıp kapatabilir, ön/arka değiştirebilirsiniz."
-                else -> "Yayın başlayınca görüntü PC'deki PORTHOLE Agent → Kamera sekmesinde görünür."
-            },
+            stringResource(
+                when {
+                    !connected -> R.string.camera_hint_disconnected
+                    cam.active -> R.string.camera_hint_active
+                    else -> R.string.camera_hint_idle
+                },
+            ),
             color = Slate400,
             fontSize = 11.sp,
         )
@@ -113,10 +117,10 @@ private fun CameraPreview(vm: AppViewModel, active: Boolean, mirrored: Boolean) 
                 update = { view -> vm.attachCameraPreview(view.surfaceProvider) },
             )
             DisposableEffect(Unit) { onDispose { vm.attachCameraPreview(null) } }
-            if (mirrored) Badge("ÖN", Teal500, Navy900, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp))
+            if (mirrored) Badge(stringResource(R.string.badge_front), Teal500, Navy900, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp))
         } else {
             Text(
-                "Kamera kapalı",
+                stringResource(R.string.camera_off),
                 color = Slate500,
                 fontSize = 13.sp,
                 textAlign = TextAlign.Center,

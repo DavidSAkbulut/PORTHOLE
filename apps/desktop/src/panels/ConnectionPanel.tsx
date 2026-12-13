@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import type { Client, Pairing, Transport } from "../types";
+import { useT, type Dict } from "../i18n";
 
 const TRANSPORTS: { id: Transport; label: string }[] = [
   { id: "wifi", label: "Wi-Fi" },
@@ -10,20 +11,20 @@ const TRANSPORTS: { id: Transport; label: string }[] = [
 
 const VIA_LABEL: Record<Transport, string> = { wifi: "Wi-Fi", usb: "USB", bluetooth: "Bluetooth" };
 
-function roles(c: Client): string[] {
+function roles(c: Client, t: Dict): string[] {
   const list: string[] = [];
-  if (c.streaming) list.push("EKRAN");
-  if (c.input) list.push("FARE / KLAVYE");
-  if (c.camera) list.push(c.camera === "front" ? "ÖN KAMERA" : "ARKA KAMERA");
-  if (c.mic) list.push("MİKROFON");
-  return list.length ? list : ["KONTROL"];
+  if (c.streaming) list.push(t.roleScreen);
+  if (c.input) list.push(t.roleInput);
+  if (c.camera) list.push(c.camera === "front" ? t.roleFrontCamera : t.roleBackCamera);
+  if (c.mic) list.push(t.roleMic);
+  return list.length ? list : [t.roleControl];
 }
 
-function since(unix: number): string {
+function since(unix: number, t: Dict): string {
   const secs = Math.max(0, Math.floor(Date.now() / 1000) - unix);
-  if (secs < 60) return `${secs} sn`;
-  if (secs < 3600) return `${Math.floor(secs / 60)} dk`;
-  return `${Math.floor(secs / 3600)} sa ${Math.floor((secs % 3600) / 60)} dk`;
+  if (secs < 60) return t.seconds(secs);
+  if (secs < 3600) return t.minutes(Math.floor(secs / 60));
+  return t.hoursMinutes(Math.floor(secs / 3600), Math.floor((secs % 3600) / 60));
 }
 
 interface Props {
@@ -35,6 +36,7 @@ export default function ConnectionPanel({ clients, onReset }: Props) {
   const [transport, setTransport] = useState<Transport | null>(null);
   const [pairing, setPairing] = useState<Pairing | null>(null);
   const [busy, setBusy] = useState(false);
+  const { t } = useT();
 
   const makeQr = useCallback(async (t: Transport) => {
     setTransport(t);
@@ -51,24 +53,24 @@ export default function ConnectionPanel({ clients, onReset }: Props) {
   return (
     <>
       <section className="card">
-        <div className="label">Bağlantı türü</div>
+        <div className="label">{t.transportType}</div>
         <div className="segmented">
-          {TRANSPORTS.map((t) => (
+          {TRANSPORTS.map((item) => (
             <button
-              key={t.id}
-              className={transport === t.id ? "active" : ""}
-              onClick={() => makeQr(t.id)}
+              key={item.id}
+              className={transport === item.id ? "active" : ""}
+              onClick={() => makeQr(item.id)}
               disabled={busy}
             >
-              {t.label}
+              {item.label}
             </button>
           ))}
         </div>
 
         <div className="qr-area">
-          {busy && <p className="muted">Hazırlanıyor…</p>}
+          {busy && <p className="muted">{t.preparing}</p>}
           {!busy && !pairing && (
-            <p className="muted center">QR kodu oluşturmak için bir bağlantı türü seçin.</p>
+            <p className="muted center">{t.chooseTransport}</p>
           )}
           {!busy && pairing?.qr_svg && (
             <div className="qr" dangerouslySetInnerHTML={{ __html: pairing.qr_svg }} />
@@ -78,15 +80,17 @@ export default function ConnectionPanel({ clients, onReset }: Props) {
           <p className={`note ${pairing.ok ? "ok" : "warn"}`}>{pairing.message}</p>
         )}
         <p className="hint">
-          Telefonda PORTHOLE → Home → <b>QR ile bağlan</b> ile bu kodu okutun.
+          {t.scanHintBefore}
+          <b>{t.scanHintAction}</b>
+          {t.scanHintAfter}
         </p>
       </section>
 
       <section className="card">
         <div className="label">
-          Bağlı cihazlar <span className="mono">{clients.length}</span>
+          {t.connectedDevices} <span className="mono">{clients.length}</span>
         </div>
-        {clients.length === 0 && <p className="muted">Henüz bağlı telefon yok.</p>}
+        {clients.length === 0 && <p className="muted">{t.noPhonesYet}</p>}
         {clients.map((c) => (
           <div className="client" key={c.id}>
             <span className="dot dot-live" />
@@ -98,13 +102,13 @@ export default function ConnectionPanel({ clients, onReset }: Props) {
             </div>
             <div className="right">
               <div className="badges">
-                {roles(c).map((r) => (
+                {roles(c, t).map((r) => (
                   <span className="badge" key={r}>
                     {r}
                   </span>
                 ))}
               </div>
-              <div className="mono muted">{since(c.connected_at)}</div>
+              <div className="mono muted">{since(c.connected_at, t)}</div>
             </div>
           </div>
         ))}
@@ -112,7 +116,7 @@ export default function ConnectionPanel({ clients, onReset }: Props) {
           className="link"
           onClick={() => onReset(async () => (transport ? makeQr(transport) : undefined))}
         >
-          Eşleşmeyi sıfırla
+          {t.resetPairing}
         </button>
       </section>
     </>

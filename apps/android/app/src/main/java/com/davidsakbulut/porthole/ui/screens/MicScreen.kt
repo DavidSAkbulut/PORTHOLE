@@ -12,7 +12,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.davidsakbulut.porthole.R
 import androidx.compose.ui.unit.sp
 import com.davidsakbulut.porthole.transport.ConnState
 import com.davidsakbulut.porthole.ui.components.*
@@ -30,13 +32,16 @@ fun MicScreen(vm: AppViewModel) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        ScreenTitle("Mikrofon", "Telefon mikrofonunu PC'ye aktar") {
-            if (mic.active) Badge("CANLI", Teal500, Teal500.copy(alpha = 0.15f), Teal500.copy(alpha = 0.3f))
-            else Badge("KAPALI", Slate400, Navy800, Navy600)
+        ScreenTitle(stringResource(R.string.title_mic), stringResource(R.string.mic_subtitle)) {
+            if (mic.active) Badge(stringResource(R.string.badge_live), Teal500, Teal500.copy(alpha = 0.15f), Teal500.copy(alpha = 0.3f))
+            else Badge(stringResource(R.string.badge_off), Slate400, Navy800, Navy600)
         }
 
         PCard {
-            SectionLabel("Ses seviyesi", trailing = if (mic.active) "${(mic.level * 100).toInt()}%" else "—")
+            SectionLabel(
+                stringResource(R.string.mic_level),
+                trailing = if (mic.active) stringResource(R.string.percent, (mic.level * 100).toInt()) else "—",
+            )
             Spacer(Modifier.height(8.dp))
             BarMeter(
                 if (mic.active) mic.level else 0f,
@@ -48,20 +53,15 @@ fun MicScreen(vm: AppViewModel) {
         StreamToggle(
             running = mic.active,
             enabled = connected,
-            startLabel = "Mikrofonu aç",
-            stopLabel = "Mikrofonu kapat",
+            startLabel = stringResource(R.string.mic_turn_on),
+            stopLabel = stringResource(R.string.mic_turn_off),
             startIcon = Icons.Outlined.Mic,
             stopIcon = Icons.Outlined.MicOff,
         ) { if (mic.active) vm.stopMic() else vm.startMic() }
 
         mic.error?.let { MonoText(it, Rose400, 11.sp) }
         Text(
-            if (connected) {
-                "Ötme olmasın diye ses PC hoparlöründen çalınmaz; yankı engelleme ve gürültü bastırma açıktır. " +
-                    "PC'de sanal ses kablosu (CABLE Input) varsa otomatik seçilir ve telefon Zoom/Teams'te mikrofon olarak görünür."
-            } else {
-                "Önce PC'ye bağlanın."
-            },
+            stringResource(if (connected) R.string.mic_hint_connected else R.string.connect_first),
             color = Slate400,
             fontSize = 11.sp,
         )

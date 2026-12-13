@@ -18,6 +18,7 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.davidsakbulut.porthole.MainActivity
 import com.davidsakbulut.porthole.R
+import com.davidsakbulut.porthole.i18n.Localized
 
 /**
  * Keeps the phone usable as the PC's camera and microphone while PORTHOLE is
@@ -46,11 +47,13 @@ class MediaService : Service() {
     }
 
     private fun notification(): Notification {
+        val text = Localized.context(this)
         val manager = getSystemService(NotificationManager::class.java)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager?.getNotificationChannel(CHANNEL) == null) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            // Creating an existing channel again only renames it: keeps it in the app language.
             manager?.createNotificationChannel(
-                NotificationChannel(CHANNEL, "PC bağlantısı", NotificationManager.IMPORTANCE_LOW).apply {
-                    description = "Telefon, PC'nin kamerası ve mikrofonu olarak kullanılabilir"
+                NotificationChannel(CHANNEL, text.getString(R.string.notif_channel_name), NotificationManager.IMPORTANCE_LOW).apply {
+                    description = text.getString(R.string.notif_channel_desc)
                 },
             )
         }
@@ -61,8 +64,8 @@ class MediaService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("PORTHOLE PC'ye bağlı")
-            .setContentText("Kamera ve mikrofon arka planda da çalışır")
+            .setContentTitle(text.getString(R.string.notif_title))
+            .setContentText(text.getString(R.string.notif_text))
             .setContentIntent(open)
             .setOngoing(true)
             .setSilent(true)

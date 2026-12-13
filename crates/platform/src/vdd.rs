@@ -7,6 +7,7 @@
 //! This is what `devcon install` does, written against SetupAPI.
 
 use anyhow::{Context, Result, bail};
+use i18n::tr;
 use std::os::windows::ffi::OsStrExt;
 use std::path::Path;
 use windows::Win32::Devices::DeviceAndDriverInstallation::{
@@ -62,10 +63,17 @@ pub fn is_admin() -> bool {
 pub fn install(dir: &Path) -> Result<bool> {
     let inf = dir.join(INF);
     if !inf.is_file() {
-        bail!("sürücü dosyası bulunamadı: {}", inf.display());
+        let inf = inf.display();
+        bail!(tr!(
+            "driver file not found: {inf}",
+            "sürücü dosyası bulunamadı: {inf}"
+        ));
     }
     if !is_admin() {
-        bail!("sanal ekran sürücüsünü kurmak için yönetici izni gerekir");
+        bail!(tr!(
+            "installing the virtual display driver needs administrator rights",
+            "sanal ekran sürücüsünü kurmak için yönetici izni gerekir"
+        ));
     }
     copy_settings(dir);
     if !installed() {
@@ -83,7 +91,7 @@ pub fn install(dir: &Path) -> Result<bool> {
             Some(&mut reboot),
         )
     }
-    .context("sürücü yüklenemedi")?;
+    .with_context(|| tr!("could not install the driver", "sürücü yüklenemedi"))?;
     Ok(reboot.as_bool())
 }
 
@@ -123,12 +131,27 @@ fn with_count(xml: &str, count: u32) -> Option<String> {
 /// driver restart or reboot. Returns whether the file changed.
 pub fn raise_monitor_count() -> Result<bool> {
     let path = Path::new(SETTINGS_DIR).join(SETTINGS);
-    let xml = std::fs::read_to_string(&path).context("sürücü ayarları okunamadı")?;
+    let xml = std::fs::read_to_string(&path).with_context(|| {
+        tr!(
+            "could not read the driver settings",
+            "sürücü ayarları okunamadı"
+        )
+    })?;
     if count_in(&xml).is_some_and(|n| n >= MONITORS) {
         return Ok(false);
     }
-    let updated = with_count(&xml, MONITORS).context("sürücü ayarlarında monitör sayısı yok")?;
-    std::fs::write(&path, updated).context("sürücü ayarları yazılamadı")?;
+    let updated = with_count(&xml, MONITORS).with_context(|| {
+        tr!(
+            "the driver settings have no monitor count",
+            "sürücü ayarlarında monitör sayısı yok"
+        )
+    })?;
+    std::fs::write(&path, updated).with_context(|| {
+        tr!(
+            "could not write the driver settings",
+            "sürücü ayarları yazılamadı"
+        )
+    })?;
     Ok(true)
 }
 
@@ -142,7 +165,12 @@ pub fn needs_more_monitors() -> bool {
 fn create_device_node() -> Result<()> {
     unsafe {
         let set = SetupDiCreateDeviceInfoList(Some(&GUID_DEVCLASS_DISPLAY), HWND::default())
-            .context("aygıt listesi oluşturulamadı")?;
+            .with_context(|| {
+                tr!(
+                    "could not create the device list",
+                    "aygıt listesi oluşturulamadı"
+                )
+            })?;
         let result = (|| -> Result<()> {
             let mut data = SP_DEVINFO_DATA {
                 cbSize: std::mem::size_of::<SP_DEVINFO_DATA>() as u32,
@@ -157,14 +185,28 @@ fn create_device_node() -> Result<()> {
                 DICD_GENERATE_ID,
                 Some(&mut data),
             )
-            .context("sanal ekran aygıtı oluşturulamadı")?;
+            .with_context(|| {
+                tr!(
+                    "could not create the virtual display device",
+                    "sanal ekran aygıtı oluşturulamadı"
+                )
+            })?;
             // REG_MULTI_SZ: the id, then an extra terminating NUL.
             let ids: Vec<u16> = HARDWARE_ID.encode_utf16().chain([0, 0]).collect();
             let bytes: Vec<u8> = ids.iter().flat_map(|c| c.to_le_bytes()).collect();
             SetupDiSetDeviceRegistryPropertyW(set, &mut data, SPDRP_HARDWAREID, Some(&bytes))
-                .context("donanım kimliği yazılamadı")?;
-            SetupDiCallClassInstaller(DIF_REGISTERDEVICE, set, Some(&data))
-                .context("sanal ekran aygıtı kaydedilemedi")?;
+                .with_context(|| {
+                    tr!(
+                        "could not write the hardware ID",
+                        "donanım kimliği yazılamadı"
+                    )
+                })?;
+            SetupDiCallClassInstaller(DIF_REGISTERDEVICE, set, Some(&data)).with_context(|| {
+                tr!(
+                    "could not register the virtual display device",
+                    "sanal ekran aygıtı kaydedilemedi"
+                )
+            })?;
             Ok(())
         })();
         let _ = SetupDiDestroyDeviceInfoList(set);
@@ -193,9 +235,17 @@ pub fn run_elevated(exe: &Path, params: &str) -> Result<u32> {
         ..Default::default()
     };
     unsafe {
-        ShellExecuteExW(&mut info).context("yönetici izni verilmedi")?;
+        ShellExecuteExW(&mut info).with_context(|| {
+            tr!(
+                "administrator rights were not granted",
+                "yönetici izni verilmedi"
+            )
+        })?;
         if info.hProcess.is_invalid() {
-            bail!("kurulum işlemi başlatılamadı");
+            bail!(tr!(
+                "could not start the setup process",
+                "kurulum işlemi başlatılamadı"
+            ));
         }
         WaitForSingleObject(info.hProcess, INFINITE);
         let mut code = 1u32;

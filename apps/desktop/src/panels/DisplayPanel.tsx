@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import type { DisplaySupport } from "../types";
+import { useT } from "../i18n";
 
 export default function DisplayPanel() {
   const [support, setSupport] = useState<DisplaySupport | null>(null);
   const [installing, setInstalling] = useState(false);
+  const { t } = useT();
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
 
   const install = async () => {
@@ -36,41 +38,37 @@ export default function DisplayPanel() {
   return (
     <section className="card">
       <div className="label">
-        Ekran desteği <span className="mono">{support ? `${support.monitors} ekran` : "…"}</span>
+        {t.displaySupport} <span className="mono">{support ? t.screens(support.monitors) : "…"}</span>
       </div>
       <div className="modes">
         <div className="mode ok">
-          <b>Çoğalt</b>
-          <span>Her zaman çalışır: telefon PC ekranını gösterir.</span>
+          <b>{t.duplicateTitle}</b>
+          <span>{t.duplicateDesc}</span>
         </div>
         <div className={`mode ${canExtend ? "ok" : "off"}`}>
-          <b>Genişlet · Yalnızca ikinci ekran</b>
+          <b>{t.extendTitle}</b>
           <span>
-            {canExtend
-              ? "Kullanılabilir: telefon masaüstünün devamı olur."
-              : "Sanal ekran sürücüsü gerekir; şu an seçilirse Çoğalt olarak çalışır."}
+            {canExtend ? t.extendOk : t.extendOff}
           </span>
         </div>
       </div>
 
       {drivers.map((d) => (
         <p className="note ok" key={d.name}>
-          Sanal ekran: {d.name} · {d.active ? "etkin" : "hazır (Genişlet seçilince açılır)"}
+          {t.virtualDisplay}: {d.name} · {d.active ? t.virtualActive : t.virtualReady}
         </p>
       ))}
 
       {drivers.length === 0 && (
         <>
           <p className="note warn">
-            Windows bu PC'de tek ekran görüyor. Telefonun gerçek ikinci ekran olması için PORTHOLE ile
-            gelen Virtual Display Driver (IddCx, MIT) kurulmalı. Kurulum bir kez yönetici izni ister;
-            sanal ekran yalnızca telefon Genişlet ile bağlıyken açılır.
+            {t.singleScreenNote}
           </p>
           <button className="btn primary" onClick={install} disabled={installing}>
-            {installing ? "Kuruluyor… (UAC penceresini onaylayın)" : "Sanal ekranı kur"}
+            {installing ? t.installing : t.installDisplay}
           </button>
           <button className="link" onClick={() => invoke("open_driver_page")}>
-            Sürücünün proje sayfası
+            {t.driverPage}
           </button>
         </>
       )}

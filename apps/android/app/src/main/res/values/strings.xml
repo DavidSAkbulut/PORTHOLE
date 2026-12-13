@@ -1,4 +1,227 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">PORTHOLE</string>
+    <string name="app_name" translatable="false">PORTHOLE</string>
+
+    <!-- Bluetooth -->
+    <string name="bt_no_adapter">This phone has no Bluetooth</string>
+    <string name="bt_phone_off">Bluetooth is off on the phone</string>
+    <string name="bt_unreachable">Could not reach the PC over Bluetooth (%1$s). Bluetooth must be enabled on the PC and selected in the PC agent</string>
+    <string name="bt_pc_closed">The PC closed the Bluetooth link</string>
+
+    <!-- Connection -->
+    <string name="conn_unauthorized">Pairing is no longer valid. Scan the QR code on the PC again</string>
+    <string name="conn_bt_lost">Bluetooth connection lost</string>
+    <string name="conn_bt_lost_detail">Bluetooth connection lost (%1$s)</string>
+    <string name="conn_usb_missing">No USB connection. Select USB in the PC agent and check the cable</string>
+    <string name="conn_closed_by">%1$s closed the connection</string>
+    <string name="conn_unreachable">Can\'t reach %1$s (%2$s)</string>
+    <string name="ws_invalid_address">Invalid address</string>
+
+    <!-- Status bar / connection states -->
+    <string name="link_unpaired">Not paired</string>
+    <string name="link_idle">Disconnected</string>
+    <string name="link_idle_hint">Tap to reconnect</string>
+    <string name="link_connecting">%1$s · connecting…</string>
+    <string name="scan_qr_on_pc">Scan the QR code on the PC</string>
+    <string name="action_connect_qr">Connect with QR</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_display">Display</string>
+    <string name="nav_health">Health</string>
+    <string name="nav_input">Input</string>
+    <string name="nav_deck">Deck</string>
+    <string name="nav_camera">Camera</string>
+    <string name="nav_mic">Mic</string>
+
+    <!-- Common -->
+    <string name="action_copy">Copy</string>
+    <string name="action_close">Close</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_send">Send</string>
+    <string name="badge_live">LIVE</string>
+    <string name="badge_off">OFF</string>
+    <string name="badge_offline">OFFLINE</string>
+    <string name="badge_starting">STARTING</string>
+    <string name="badge_muted">MUTED</string>
+    <string name="badge_front">FRONT</string>
+    <string name="percent">%1$d%%</string>
+    <string name="connect_first">Connect to the PC first.</string>
+    <string name="crash_title">PORTHOLE crashed last time</string>
+
+    <!-- Screen titles (product names) -->
+    <string name="title_display">Display</string>
+    <string name="title_health">System Health</string>
+    <string name="title_input">Remote Input</string>
+    <string name="title_deck">Control Deck</string>
+    <string name="title_camera">Camera</string>
+    <string name="title_mic">Microphone</string>
+
+    <!-- Home -->
+    <string name="home_menus">Menus</string>
+    <string name="tile_display_detail">Use the phone as a second screen</string>
+    <string name="tile_health_detail">CPU, memory, processes</string>
+    <string name="tile_input_detail">Mouse and on-screen keyboard</string>
+    <string name="tile_deck_detail">Media, volume, brightness, lock</string>
+    <string name="tile_camera_detail">Stream the front / back camera to the PC</string>
+    <string name="tile_mic_detail">Use the phone as the PC microphone</string>
+    <string name="home_scan_new">Scan a new QR</string>
+    <string name="home_disconnect">Disconnect</string>
+    <string name="home_reconnect">Reconnect</string>
+    <string name="home_pair_hint">Open PORTHOLE Agent on the PC, choose Wi-Fi, USB or Bluetooth and scan the QR code with the phone camera.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">General settings</string>
+    <string name="settings_pointer_speed">Pointer speed</string>
+    <string name="settings_haptics">Haptic feedback</string>
+    <string name="settings_haptics_detail">Vibrate when keys are pressed</string>
+    <string name="settings_keep_screen">Keep screen on</string>
+    <string name="settings_keep_screen_detail">Don\'t let the screen dim while connected</string>
+    <string name="settings_auto_reconnect">Auto reconnect</string>
+    <string name="settings_auto_reconnect_detail">Try again if the connection drops</string>
+    <string name="settings_forget">Forget pairing</string>
+    <string name="settings_language">Language</string>
+    <string name="language_system">System default</string>
+    <string name="language_en">English</string>
+    <string name="language_tr">Türkçe</string>
+
+    <!-- Toasts -->
+    <string name="toast_not_porthole_qr">This is not a PORTHOLE QR code</string>
+    <string name="toast_pairing_with">Pairing with %1$s (%2$s)…</string>
+    <string name="toast_scan_first">Scan the QR code on the PC first</string>
+    <string name="toast_bt_permission">Can\'t connect without the Bluetooth permission</string>
+    <string name="toast_pairing_forgotten">Pairing removed</string>
+    <string name="toast_not_connected">Not connected to the PC</string>
+    <plurals name="toast_text_sent">
+        <item quantity="one">Text sent (%d character)</item>
+        <item quantity="other">Text sent (%d characters)</item>
+    </plurals>
+    <string name="toast_pc_camera_on">The PC turned the camera on</string>
+    <string name="toast_pc_camera_off">The PC turned the camera off</string>
+    <string name="toast_pc_mic_on">The PC turned the microphone on</string>
+    <string name="toast_pc_mic_off">The PC turned the microphone off</string>
+
+    <!-- Projection modes -->
+    <string name="projection_pc_only">PC screen only</string>
+    <string name="projection_pc_only_detail">The phone shows the PC screen, the second screen turns off</string>
+    <string name="projection_duplicate">Duplicate</string>
+    <string name="projection_duplicate_detail">All screens show the same picture</string>
+    <string name="projection_extend">Extend</string>
+    <string name="projection_extend_detail">The phone becomes part of the desktop</string>
+    <string name="projection_second_only">Second screen only</string>
+    <string name="projection_second_only_detail">The PC screen turns off, the picture goes to the second screen</string>
+
+    <!-- Display -->
+    <string name="display_subtitle">Use the phone as the PC\'s second screen</string>
+    <string name="display_mode_label">Projection mode (Win+P)</string>
+    <string name="display_duplicate_fallback">No second screen on the PC → shown as Duplicate</string>
+    <string name="display_fullscreen">Full screen</string>
+    <string name="display_stop">Stop</string>
+    <string name="display_gestures">Tap: click · Hold: right-click · Drag: drag and drop</string>
+    <string name="display_start">Start screen · %1$s</string>
+    <string name="display_how_title">How does it work?</string>
+    <string name="display_how_body">The selected mode is applied on the PC just like Win+P, and the matching screen is streamed live to the phone. Extend and Second screen only need a second display on the PC (a physical monitor or a virtual display driver); without one the agent warns you and shows the main screen.</string>
+    <string name="display_exit_fullscreen">Exit full screen</string>
+    <string name="display_pc_screen">PC screen</string>
+    <string name="display_waiting">Waiting for picture…</string>
+
+    <!-- System Health -->
+    <string name="health_subtitle">Live telemetry · end processes from here</string>
+    <string name="health_no_data">No data</string>
+    <string name="health_no_data_body">Once connected to the desktop agent, CPU, memory, disk, network and process data stream here live.</string>
+    <string name="health_kill_title">End %1$s?</string>
+    <string name="health_kill_body">PID %1$d will be terminated. Unsaved data may be lost.</string>
+    <string name="health_kill">End</string>
+    <plurals name="health_threads">
+        <item quantity="one">%d thread</item>
+        <item quantity="other">%d threads</item>
+    </plurals>
+    <string name="health_memory">Memory</string>
+    <string name="health_disk_all">Disk (all drives)</string>
+    <string name="health_disk_io">Disk I/O</string>
+    <string name="health_swap">Swap</string>
+    <string name="health_network">Network</string>
+    <string name="health_processes">Active processes</string>
+    <string name="health_top_by_cpu">Top %1$d by CPU</string>
+    <string name="uptime_days_hours">%1$dd %2$dh</string>
+    <string name="uptime_hours_minutes">%1$dh %2$dm</string>
+
+    <!-- Control Deck -->
+    <string name="deck_subtitle">Media, volume, screen brightness and shortcuts</string>
+    <string name="deck_now_playing">Now playing</string>
+    <string name="deck_paused">Paused</string>
+    <string name="deck_unknown_track">Unknown track</string>
+    <string name="deck_volume">Master volume</string>
+    <string name="deck_volume_unavailable">Could not read the volume level</string>
+    <string name="deck_brightness">Screen brightness</string>
+    <string name="deck_brightness_unavailable">The brightness of this screen can\'t be set from Windows</string>
+    <string name="deck_play_pause">Play / Pause</string>
+    <string name="deck_next">Next</string>
+    <string name="deck_mute">Mute / Unmute</string>
+    <string name="deck_screenshot">Screenshot</string>
+    <string name="deck_lock">Lock PC</string>
+    <string name="deck_calculator">Calculator</string>
+    <string name="deck_task_manager">Task Manager</string>
+    <string name="deck_start_menu">Start menu</string>
+    <string name="deck_alt_tab">Switch app</string>
+    <string name="deck_lock_title">Lock the PC?</string>
+    <string name="deck_lock_body">You will need to enter your password on the PC to unlock it.</string>
+    <string name="deck_lock_confirm">Lock</string>
+
+    <!-- Remote Input -->
+    <string name="input_subtitle_mouse">Touchpad · scrolling</string>
+    <string name="input_subtitle_keyboard">Windows on-screen keyboard</string>
+    <string name="input_tab_mouse">Mouse</string>
+    <string name="input_tab_keyboard">On-screen keyboard</string>
+    <string name="mouse_left">Left click</string>
+    <string name="mouse_middle">Middle</string>
+    <string name="mouse_right">Right click</string>
+    <string name="touchpad">Touchpad</string>
+    <string name="touchpad_hint">Tap: click · 2×: double · Hold: right</string>
+    <string name="scroll_strip">SCROLL</string>
+    <string name="osk_sticky_hint">Ctrl, Alt, Win and Shift are sticky: tap them first, then the key</string>
+    <string name="osk_held">Held: %1$s</string>
+    <string name="osk_text_hint">Type text (é, ü, ç…)</string>
+
+    <!-- Camera -->
+    <string name="camera_subtitle">Stream the phone camera to the PC</string>
+    <string name="camera_choice">Camera selection</string>
+    <string name="camera_front">Front camera</string>
+    <string name="camera_back">Back camera</string>
+    <string name="camera_none">No camera found on this phone</string>
+    <string name="camera_start">Start streaming</string>
+    <string name="camera_stop">Stop streaming</string>
+    <string name="camera_switch">Switch front / back camera</string>
+    <string name="camera_off">Camera off</string>
+    <string name="camera_hint_disconnected">Connect to the PC first. The camera shows up in PORTHOLE Agent → Camera tab on the PC.</string>
+    <string name="camera_hint_active">Watched live in PORTHOLE Agent → Camera tab on the PC. You can also turn the camera on and off or switch front/back from there.</string>
+    <string name="camera_hint_idle">Once streaming starts, the picture appears in PORTHOLE Agent → Camera tab on the PC.</string>
+    <string name="camera_blank">The camera is giving a blank picture. Open PORTHOLE on the phone, then stop and restart the camera.</string>
+    <string name="camera_permission_denied">Camera permission was not granted</string>
+    <string name="camera_service_failed">Could not start the camera service: %1$s</string>
+    <string name="camera_missing">%1$s is not available on this phone</string>
+    <string name="camera_open_failed">Could not open the camera: %1$s</string>
+
+    <!-- Microphone -->
+    <string name="mic_subtitle">Send the phone microphone to the PC</string>
+    <string name="mic_level">Audio level</string>
+    <string name="mic_turn_on">Turn microphone on</string>
+    <string name="mic_turn_off">Turn microphone off</string>
+    <string name="mic_hint_connected">To avoid feedback, the sound is not played on the PC speakers; echo cancellation and noise suppression are on. If the PC has a virtual audio cable (CABLE Input), it is selected automatically and the phone shows up as a microphone in Zoom/Teams.</string>
+    <string name="mic_permission_denied">Microphone permission was not granted</string>
+    <string name="mic_unsupported_format">The microphone does not support this audio format</string>
+    <string name="mic_open_failed">Could not open the microphone: %1$s</string>
+    <string name="mic_busy">Could not open the microphone (no permission, or another app is using it)</string>
+    <string name="mic_start_failed">Could not start the microphone: %1$s</string>
+
+    <!-- QR scanner -->
+    <string name="scan_permission">Camera permission is needed to read the QR code.</string>
+    <string name="scan_allow">Allow camera</string>
+    <string name="scan_body">The QR code appears once you choose Wi-Fi, USB or Bluetooth in PORTHOLE Agent.</string>
+
+    <!-- Background service notification -->
+    <string name="notif_channel_name">PC connection</string>
+    <string name="notif_channel_desc">The phone can be used as the PC\'s camera and microphone</string>
+    <string name="notif_title">PORTHOLE is connected to the PC</string>
+    <string name="notif_text">Camera and microphone keep working in the background</string>
 </resources>

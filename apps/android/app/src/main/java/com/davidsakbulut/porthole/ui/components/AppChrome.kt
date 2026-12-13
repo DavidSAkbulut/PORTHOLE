@@ -21,32 +21,36 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.annotation.StringRes
+import com.davidsakbulut.porthole.R
 import com.davidsakbulut.porthole.model.Notice
 import com.davidsakbulut.porthole.transport.ConnState
 import com.davidsakbulut.porthole.ui.theme.*
 
-enum class Dest(val route: String, val label: String, val icon: ImageVector) {
-    HOME("home", "Home", Icons.Outlined.Home),
-    DISPLAY("display", "Display", Icons.Outlined.DesktopWindows),
-    HEALTH("health", "Health", Icons.Outlined.MonitorHeart),
-    INPUT("input", "Input", Icons.Outlined.TouchApp),
-    DECK("deck", "Deck", Icons.Outlined.GridView),
-    CAMERA("camera", "Camera", Icons.Outlined.PhotoCamera),
-    MIC("mic", "Mic", Icons.Outlined.Mic),
+enum class Dest(val route: String, @StringRes val label: Int, val icon: ImageVector) {
+    HOME("home", R.string.nav_home, Icons.Outlined.Home),
+    DISPLAY("display", R.string.nav_display, Icons.Outlined.DesktopWindows),
+    HEALTH("health", R.string.nav_health, Icons.Outlined.MonitorHeart),
+    INPUT("input", R.string.nav_input, Icons.Outlined.TouchApp),
+    DECK("deck", R.string.nav_deck, Icons.Outlined.GridView),
+    CAMERA("camera", R.string.nav_camera, Icons.Outlined.PhotoCamera),
+    MIC("mic", R.string.nav_mic, Icons.Outlined.Mic),
 }
 
 const val SCAN_ROUTE = "scan"
 
 data class LinkView(val title: String, val subtitle: String, val color: Color, val live: Boolean)
 
+@Composable
 fun ConnState.view(): LinkView = when (this) {
-    ConnState.Unpaired -> LinkView("Eşleşmemiş", "PC'deki QR kodu okutun", Slate500, false)
-    ConnState.Idle -> LinkView("Bağlantı kesildi", "Yeniden bağlanmak için dokunun", Slate500, false)
-    is ConnState.Connecting -> LinkView(pairing.name, "${pairing.transportLabel} · bağlanıyor…", Amber400, false)
+    ConnState.Unpaired -> LinkView(stringResource(R.string.link_unpaired), stringResource(R.string.scan_qr_on_pc), Slate500, false)
+    ConnState.Idle -> LinkView(stringResource(R.string.link_idle), stringResource(R.string.link_idle_hint), Slate500, false)
+    is ConnState.Connecting -> LinkView(pairing.name, stringResource(R.string.link_connecting, pairing.transportLabel), Amber400, false)
     is ConnState.Connected -> LinkView(
         pairing.name,
         "${pairing.transportLabel} · ${pairing.host} · $handshakeMs ms",
@@ -77,7 +81,7 @@ fun TopStatusBar(state: ConnState, onHome: () -> Unit, onScan: () -> Unit) {
         Box(
             Modifier.clip(shape).background(Navy800).border(1.dp, Teal500.copy(alpha = 0.4f), shape)
                 .clickable(onClick = onScan).padding(8.dp),
-        ) { Icon(Icons.Outlined.QrCodeScanner, "QR ile bağlan", tint = Teal500, modifier = Modifier.size(18.dp)) }
+        ) { Icon(Icons.Outlined.QrCodeScanner, stringResource(R.string.action_connect_qr), tint = Teal500, modifier = Modifier.size(18.dp)) }
     }
 }
 
@@ -97,8 +101,9 @@ fun BottomNav(current: Dest?, onSelect: (Dest) -> Unit) {
                     .padding(vertical = 5.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Icon(dest.icon, dest.label, tint = tint, modifier = Modifier.size(18.dp))
-                Text(dest.label, color = tint, fontSize = 10.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium)
+                val label = stringResource(dest.label)
+                Icon(dest.icon, label, tint = tint, modifier = Modifier.size(18.dp))
+                Text(label, color = tint, fontSize = 10.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium)
             }
         }
     }

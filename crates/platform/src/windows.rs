@@ -1,5 +1,6 @@
 use crate::{Monitor, Topology, VirtualDisplay, VirtualOutput};
 use anyhow::{Context, Result, bail};
+use i18n::tr;
 use std::os::windows::process::CommandExt;
 use std::process::Command;
 use windows::Win32::Devices::Display::{
@@ -69,7 +70,7 @@ fn powershell(script: &str) -> Result<String> {
         .args(["-NoProfile", "-NonInteractive", "-Command", script])
         .creation_flags(CREATE_NO_WINDOW)
         .output()
-        .context("powershell çalıştırılamadı")?;
+        .with_context(|| tr!("could not run powershell", "powershell çalıştırılamadı"))?;
     if !out.status.success() {
         bail!("{}", String::from_utf8_lossy(&out.stderr).trim());
     }
@@ -80,7 +81,8 @@ fn wmi_brightness() -> Result<u8> {
     let out = powershell(
         "(Get-CimInstance -Namespace root/WMI -ClassName WmiMonitorBrightness -ErrorAction Stop | Select-Object -First 1).CurrentBrightness",
     )?;
-    out.parse::<u8>().context("WMI parlaklık yok")
+    out.parse::<u8>()
+        .with_context(|| tr!("no WMI brightness", "WMI parlaklık yok"))
 }
 
 fn wmi_set_brightness(level: u8) -> Result<()> {
@@ -144,7 +146,12 @@ pub fn brightness() -> Result<u8> {
     wmi_brightness()
         .ok()
         .or_else(ddc_brightness)
-        .context("bu ekranın parlaklığı Windows üzerinden okunamıyor")
+        .with_context(|| {
+            tr!(
+                "Windows cannot read this screen's brightness",
+                "bu ekranın parlaklığı Windows üzerinden okunamıyor"
+            )
+        })
 }
 
 pub fn set_brightness(level: u8) -> Result<()> {
@@ -152,7 +159,10 @@ pub fn set_brightness(level: u8) -> Result<()> {
     let wmi = wmi_set_brightness(level).is_ok();
     let ddc = ddc_set_brightness(level);
     if !wmi && !ddc {
-        bail!("bu ekranın parlaklığı Windows üzerinden ayarlanamıyor (DDC/CI kapalı olabilir)");
+        bail!(tr!(
+            "Windows cannot set this screen's brightness (DDC/CI may be off)",
+            "bu ekranın parlaklığı Windows üzerinden ayarlanamıyor (DDC/CI kapalı olabilir)"
+        ));
     }
     Ok(())
 }
@@ -176,13 +186,21 @@ pub fn set_topology(topology: Topology) -> Result<()> {
     match code {
         0 => Ok(()),
         // ERROR_GEN_FAILURE: Windows has no second display to apply the mode to.
-        31 => bail!(
+        31 => bail!(tr!(
+            "Windows could not apply this display mode (code 31): the PC has no second screen. \
+             Install a virtual display driver (IddCx) so the phone becomes a real second screen",
             "Windows bu ekran modunu uygulayamadı (kod 31): PC'de ikinci bir ekran yok. \
              Telefonun gerçek ikinci ekran olması için sanal ekran sürücüsü (IddCx) kurun"
-        ),
+        )),
         // ERROR_ACCESS_DENIED: secure desktop (UAC / lock screen) is active.
-        5 => bail!("ekran modu değiştirilemedi (kod 5): PC kilitli ya da UAC penceresi açık"),
-        _ => bail!("ekran modu uygulanamadı (kod {code})"),
+        5 => bail!(tr!(
+            "could not change the display mode (code 5): the PC is locked or a UAC prompt is open",
+            "ekran modu değiştirilemedi (kod 5): PC kilitli ya da UAC penceresi açık"
+        )),
+        _ => bail!(tr!(
+            "could not apply the display mode (code {code})",
+            "ekran modu uygulanamadı (kod {code})"
+        )),
     }
 }
 
@@ -228,7 +246,10 @@ pub fn restore_layout(layout: &DisplayLayout) -> Result<()> {
         SDC_APPLY | SDC_USE_SUPPLIED_DISPLAY_CONFIG | SDC_ALLOW_CHANGES | SDC_SAVE_TO_DATABASE;
     let code = unsafe { SetDisplayConfig(Some(&layout.paths), Some(&layout.modes), flags) };
     if code != 0 {
-        bail!("önceki ekran düzeni geri yüklenemedi (kod {code})");
+        bail!(tr!(
+            "could not restore the previous display layout (code {code})",
+            "önceki ekran düzeni geri yüklenemedi (kod {code})"
+        ));
     }
     Ok(())
 }
@@ -339,7 +360,11 @@ fn stage_output(device: &str, x: i32, width: u32, height: u32) -> Result<()> {
     let code =
         unsafe { ChangeDisplaySettingsExW(PCWSTR(name.as_ptr()), Some(&mode), None, flags, None) };
     if code != DISP_CHANGE_SUCCESSFUL {
-        bail!("{device} ekranı ayarlanamadı (kod {})", code.0);
+        let code = code.0;
+        bail!(tr!(
+            "could not set up display {device} (code {code})",
+            "{device} ekranı ayarlanamadı (kod {code})"
+        ));
     }
     Ok(())
 }
@@ -347,7 +372,11 @@ fn stage_output(device: &str, x: i32, width: u32, height: u32) -> Result<()> {
 fn apply_display_changes() -> Result<()> {
     let code = unsafe { ChangeDisplaySettingsExW(PCWSTR::null(), None, None, CDS_TYPE(0), None) };
     if code != DISP_CHANGE_SUCCESSFUL {
-        bail!("ekran düzeni uygulanamadı (kod {})", code.0);
+        let code = code.0;
+        bail!(tr!(
+            "could not apply the display layout (code {code})",
+            "ekran düzeni uygulanamadı (kod {code})"
+        ));
     }
     Ok(())
 }

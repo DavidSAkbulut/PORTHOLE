@@ -5,6 +5,7 @@ import android.graphics.ImageFormat
 import android.graphics.Rect
 import android.graphics.YuvImage
 import android.os.SystemClock
+import androidx.annotation.StringRes
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
@@ -16,6 +17,8 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
+import com.davidsakbulut.porthole.R
+import com.davidsakbulut.porthole.i18n.Localized
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -24,9 +27,9 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 /** Which lens streams to the PC; [wire] is what the agent sees. */
-enum class Facing(val wire: String, val label: String) {
-    FRONT("front", "Ön kamera"),
-    BACK("back", "Arka kamera");
+enum class Facing(val wire: String, @StringRes val label: Int) {
+    FRONT("front", R.string.camera_front),
+    BACK("back", R.string.camera_back);
 
     val selector: CameraSelector
         get() = if (this == FRONT) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
@@ -82,9 +85,9 @@ class CameraController(private val context: Context) {
      * start (missing lens, held by another app…). Main thread only.
      */
     fun start(facing: Facing, onStarted: () -> Unit, onError: (String) -> Unit) {
-        withProvider({ onError("Kamera servisi başlatılamadı: $it") }) { p ->
+        withProvider({ onError(str(R.string.camera_service_failed, it)) }) { p ->
             if (!runCatching { p.hasCamera(facing.selector) }.getOrDefault(false)) {
-                onError("${facing.label} bu telefonda yok")
+                onError(str(R.string.camera_missing, str(facing.label)))
                 return@withProvider
             }
             val executor = analysisExecutor ?: Executors.newSingleThreadExecutor().also { analysisExecutor = it }
@@ -111,10 +114,12 @@ class CameraController(private val context: Context) {
                 onStarted()
             } catch (e: Exception) {
                 owner.registry.currentState = Lifecycle.State.CREATED
-                onError("Kamera açılamadı: ${e.message ?: e.javaClass.simpleName}")
+                onError(str(R.string.camera_open_failed, e.message ?: e.javaClass.simpleName))
             }
         }
     }
+
+    private fun str(@StringRes id: Int, vararg args: Any): String = Localized.string(context, id, *args)
 
     fun stop() {
         provider?.unbindAll()

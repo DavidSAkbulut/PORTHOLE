@@ -48,6 +48,9 @@ android {
         buildConfig = true
     }
     testOptions { unitTests { isIncludeAndroidResources = true } }
+    // The language can be changed inside the app, so every install needs all
+    // languages (no per-language App Bundle splits).
+    bundle { language { enableSplit = false } }
 }
 
 // `-PportholeShots=<dir>` renders the store/website screenshots (see StoreScreenshots).

@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothSocket
 import android.content.Context
+import com.davidsakbulut.porthole.R
+import com.davidsakbulut.porthole.i18n.Localized
 import java.io.Closeable
 import java.io.IOException
 import java.io.InputStream
@@ -28,32 +30,38 @@ class BluetoothBridge(private val context: Context) {
     private val open = mutableListOf<Closeable>()
 
     /**
-     * Starts (or restarts) the bridge to [address]; returns the local port.
+     * Connects to the PC over RFCOMM first, then opens a loopback port that
+     * serves exactly that link; returns the port. Blocks for the Bluetooth
+     * connect, so call it off the main thread. Throws with the real reason
+     * (every attempt's error) when the PC cannot be reached, so the WebSocket
+     * never dials a port that has nothing behind it.
      * The caller checks BLUETOOTH_CONNECT first (see AppViewModel.connectTo).
      */
     @SuppressLint("MissingPermission")
-    @Synchronized
     fun start(address: String, channel: Int = 0): Int {
         stop()
         val adapter = context.getSystemService(BluetoothManager::class.java)?.adapter
-            ?: throw IOException("Bu telefonda Bluetooth yok")
-        if (!adapter.isEnabled) throw IOException("Telefonda Bluetooth kapalı")
+            ?: throw IOException(Localized.string(context, R.string.bt_no_adapter))
+        if (!adapter.isEnabled) throw IOException(Localized.string(context, R.string.bt_phone_off))
         val device = adapter.getRemoteDevice(address.uppercase())
-        val listener = ServerSocket(0, 1, InetAddress.getLoopbackAddress())
-        server = listener
-        lastError = null
+        val remote = try {
+            open(adapter, device, channel)
+        } catch (e: IOException) {
+            throw IOException(Localized.string(context, R.string.bt_unreachable, e.message ?: ""), e)
+        }
+        val listener = ServerSocket(0, 4, InetAddress.getLoopbackAddress())
+        synchronized(this) {
+            server = listener
+            open += remote
+            lastError = null
+        }
         thread(name = "bt-bridge", isDaemon = true) {
-            while (!listener.isClosed) {
-                val local = runCatching { listener.accept() }.getOrNull() ?: break
-                val remote = runCatching { open(adapter, device, channel) }
-                    .onFailure {
-                        lastError = "PC'ye Bluetooth ile ulaşılamadı (${it.message ?: it.javaClass.simpleName}). " +
-                            "PC'de Bluetooth açık olmalı ve PC ajanında Bluetooth seçili olmalı"
-                    }.getOrNull()
-                if (remote == null) {
-                    local.close()
-                    continue
-                }
+            // One RFCOMM link serves one WebSocket: the first local client gets it.
+            val local = runCatching { listener.accept() }.getOrNull()
+            runCatching { listener.close() }
+            if (local == null) {
+                runCatching { remote.close() }
+            } else {
                 pump(local, remote)
             }
         }
@@ -76,10 +84,10 @@ class BluetoothBridge(private val context: Context) {
         runCatching { adapter.cancelDiscovery() }
         val attempts = buildList<Pair<String, () -> BluetoothSocket>> {
             add("SDP" to { device.createRfcommSocketToServiceRecord(SERVICE_UUID) })
-            add("SDP güvensiz" to { device.createInsecureRfcommSocketToServiceRecord(SERVICE_UUID) })
+            add("SDP insecure" to { device.createInsecureRfcommSocketToServiceRecord(SERVICE_UUID) })
             if (channel > 0) {
-                add("kanal $channel" to { onChannel(device, "createRfcommSocket", channel) })
-                add("kanal $channel güvensiz" to { onChannel(device, "createInsecureRfcommSocket", channel) })
+                add("channel $channel" to { onChannel(device, "createRfcommSocket", channel) })
+                add("channel $channel insecure" to { onChannel(device, "createInsecureRfcommSocket", channel) })
             }
         }
         val failures = mutableListOf<String>()
@@ -115,7 +123,7 @@ class BluetoothBridge(private val context: Context) {
                 }
             }
             if (whenPcEnds && lastError == null) {
-                lastError = "PC Bluetooth bağlantısını kapattı" +
+                lastError = Localized.string(context, R.string.bt_pc_closed) +
                     (result.exceptionOrNull()?.message?.let { " ($it)" } ?: "")
             }
             runCatching { local.close() }

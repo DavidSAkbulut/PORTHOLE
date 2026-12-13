@@ -1,0 +1,10 @@
+[package]
+name = "i18n"
+description = "PORTHOLE's tiny run-time language switch (English default, Turkish)"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]

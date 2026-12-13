@@ -30,6 +30,12 @@ button { font: inherit; cursor: pointer; }
 
 .header { display: flex; align-items: center; gap: 12px; }
 .header h1 { font-size: 16px; font-weight: 700; }
+.header-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.lang-select {
+  padding: 3px 8px; border-radius: 999px; font: inherit; font-size: 11px; cursor: pointer;
+  color: var(--slate-400); background: var(--navy-800); border: 1px solid var(--navy-600);
+}
+.lang-select:hover, .lang-select:focus { color: var(--teal-400); border-color: rgb(79 195 161 / 0.4); outline: none; }
 .logo { flex: none; filter: drop-shadow(0 4px 10px rgb(45 212 191 / 0.25)); }
 .logo-sweep { transform-origin: 54px 54px; animation: sweep 3.2s linear infinite; }
 .logo-live .logo-sweep { animation-duration: 1.6s; }

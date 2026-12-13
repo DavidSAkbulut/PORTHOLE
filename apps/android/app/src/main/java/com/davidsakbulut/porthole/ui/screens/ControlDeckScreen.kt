@@ -1,5 +1,6 @@
 package com.davidsakbulut.porthole.ui.screens
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -25,25 +26,27 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.davidsakbulut.porthole.R
 import androidx.compose.ui.unit.sp
 import com.davidsakbulut.porthole.transport.ConnState
 import com.davidsakbulut.porthole.ui.components.*
 import com.davidsakbulut.porthole.ui.theme.*
 import com.davidsakbulut.porthole.viewmodel.AppViewModel
 
-private data class DeckTile(val action: String, val label: String, val icon: ImageVector, val color: Color)
+private data class DeckTile(val action: String, @StringRes val label: Int, val icon: ImageVector, val color: Color)
 
 private val tiles = listOf(
-    DeckTile("media_play_pause", "Oynat / Duraklat", Icons.Outlined.PlayArrow, Teal500),
-    DeckTile("media_next", "Sonraki", Icons.Outlined.SkipNext, Teal500),
-    DeckTile("mute_toggle", "Sesi kapat / aç", Icons.AutoMirrored.Outlined.VolumeOff, Cyan400),
-    DeckTile("screenshot", "Ekran görüntüsü", Icons.Outlined.Screenshot, Cyan400),
-    DeckTile("lock", "PC'yi kilitle", Icons.Outlined.Lock, Rose400),
-    DeckTile("calculator", "Hesap makinesi", Icons.Outlined.Calculate, Amber400),
-    DeckTile("kb_backlight", "Klavye ışığı", Icons.Outlined.Keyboard, Amber400),
-    DeckTile("start_menu", "Başlat menüsü", Icons.Outlined.Window, Cyan400),
-    DeckTile("alt_tab", "Uygulama değiştir", Icons.Outlined.SwitchAccessShortcut, Teal500),
+    DeckTile("media_play_pause", R.string.deck_play_pause, Icons.Outlined.PlayArrow, Teal500),
+    DeckTile("media_next", R.string.deck_next, Icons.Outlined.SkipNext, Teal500),
+    DeckTile("mute_toggle", R.string.deck_mute, Icons.AutoMirrored.Outlined.VolumeOff, Cyan400),
+    DeckTile("screenshot", R.string.deck_screenshot, Icons.Outlined.Screenshot, Cyan400),
+    DeckTile("lock", R.string.deck_lock, Icons.Outlined.Lock, Rose400),
+    DeckTile("calculator", R.string.deck_calculator, Icons.Outlined.Calculate, Amber400),
+    DeckTile("task_manager", R.string.deck_task_manager, Icons.Outlined.Monitor, Amber400),
+    DeckTile("start_menu", R.string.deck_start_menu, Icons.Outlined.Window, Cyan400),
+    DeckTile("alt_tab", R.string.deck_alt_tab, Icons.Outlined.SwitchAccessShortcut, Teal500),
 )
 
 @Composable
@@ -60,29 +63,29 @@ fun ControlDeckScreen(vm: AppViewModel) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        ScreenTitle("Control Deck", "Medya, ses, ekran ışığı ve kısayollar")
+        ScreenTitle(stringResource(R.string.title_deck), stringResource(R.string.deck_subtitle))
 
         np?.takeIf { it.has_media }?.let { media ->
             PCard(Modifier.fillMaxWidth(), padding = 12.dp) {
-                SectionLabel(if (media.is_playing) "Şimdi çalıyor" else "Duraklatıldı")
-                Text(media.title.ifBlank { "Bilinmeyen parça" }, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                SectionLabel(stringResource(if (media.is_playing) R.string.deck_now_playing else R.string.deck_paused))
+                Text(media.title.ifBlank { stringResource(R.string.deck_unknown_track) }, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (media.artist.isNotBlank()) Text(media.artist, color = Slate400, fontSize = 12.sp, maxLines = 1)
             }
         }
 
         LevelSlider(
-            title = "Ana ses",
+            title = stringResource(R.string.deck_volume),
             icon = if (status?.muted == true) Icons.AutoMirrored.Outlined.VolumeOff else Icons.AutoMirrored.Outlined.VolumeUp,
             value = status?.volume,
-            unavailable = "Ses seviyesi okunamadı",
+            unavailable = stringResource(R.string.deck_volume_unavailable),
             onCommit = vm::setVolume,
-            trailing = if (status?.muted == true) "SESSİZ" else null,
+            trailing = if (status?.muted == true) stringResource(R.string.badge_muted) else null,
         )
         LevelSlider(
-            title = "Ekran ışığı",
+            title = stringResource(R.string.deck_brightness),
             icon = Icons.Outlined.LightMode,
             value = status?.brightness,
-            unavailable = "Bu ekranın parlaklığı Windows'tan ayarlanamıyor",
+            unavailable = stringResource(R.string.deck_brightness_unavailable),
             onCommit = vm::setBrightness,
         )
 
@@ -97,19 +100,18 @@ fun ControlDeckScreen(vm: AppViewModel) {
                 }
             }
         }
-        MonoText("Klavye ışığı için Windows'ta ortak bir arayüz yok; destekleyen cihazlarda üretici tuşu gerekir.", Slate500, 10.sp)
     }
 
     if (confirmLock) {
         AlertDialog(
             onDismissRequest = { confirmLock = false },
             containerColor = Navy800,
-            title = { Text("PC kilitlensin mi?", color = Color.White, fontSize = 16.sp) },
-            text = { Text("Tekrar açmak için PC'de parolanızı girmeniz gerekecek.", color = Slate300, fontSize = 13.sp) },
+            title = { Text(stringResource(R.string.deck_lock_title), color = Color.White, fontSize = 16.sp) },
+            text = { Text(stringResource(R.string.deck_lock_body), color = Slate300, fontSize = 13.sp) },
             confirmButton = {
-                TextButton(onClick = { vm.button("lock"); confirmLock = false }) { Text("Kilitle", color = Rose400, fontWeight = FontWeight.Bold) }
+                TextButton(onClick = { vm.button("lock"); confirmLock = false }) { Text(stringResource(R.string.deck_lock_confirm), color = Rose400, fontWeight = FontWeight.Bold) }
             },
-            dismissButton = { TextButton(onClick = { confirmLock = false }) { Text("Vazgeç", color = Slate300) } },
+            dismissButton = { TextButton(onClick = { confirmLock = false }) { Text(stringResource(R.string.action_cancel), color = Slate300) } },
         )
     }
 }
@@ -133,7 +135,7 @@ private fun LevelSlider(
             Text(title, color = Slate200, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             if (trailing != null) Badge(trailing, Rose400, Rose400.copy(alpha = 0.15f))
             Spacer(Modifier.width(6.dp))
-            MonoText(shown?.let { "%${it.toInt()}" } ?: "—", Teal500, 13.sp, FontWeight.Bold)
+            MonoText(shown?.let { stringResource(R.string.percent, it.toInt()) } ?: "—", Teal500, 13.sp, FontWeight.Bold)
         }
         if (shown == null) {
             Text(unavailable, color = Slate500, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
@@ -165,6 +167,6 @@ private fun DeckButton(tile: DeckTile, active: Boolean, modifier: Modifier, onCl
             Icon(tile.icon, null, tint = tile.color, modifier = Modifier.size(22.dp))
         }
         Spacer(Modifier.height(6.dp))
-        Text(tile.label, color = Slate200, fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(stringResource(tile.label), color = Slate200, fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

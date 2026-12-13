@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import type { WebcamStatus } from "../types";
+import { useT } from "../i18n";
 
 const REFRESH_MS = 3000;
 
@@ -8,6 +9,7 @@ const REFRESH_MS = 3000;
 export default function WebcamCard({ streaming }: { streaming: boolean }) {
   const [status, setStatus] = useState<WebcamStatus | null>(null);
   const [installing, setInstalling] = useState(false);
+  const { t } = useT();
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => {
@@ -40,36 +42,28 @@ export default function WebcamCard({ streaming }: { streaming: boolean }) {
   return (
     <section className="card">
       <div className="label">
-        PC web kamerası{" "}
+        {t.pcWebcam}{" "}
         <span className="mono">
-          {!status ? "…" : status.in_use ? "kullanımda" : status.installed ? "hazır" : "kurulu değil"}
+          {!status ? "…" : status.in_use ? t.inUse : status.installed ? t.ready : t.notInstalled}
         </span>
       </div>
       {status && !status.supported && (
-        <p className="note warn">
-          Telefonu web kamerası olarak göstermek Windows 11 gerektirir. Önizleme yine de çalışır.
-        </p>
+        <p className="note warn">{t.needsWindows11}</p>
       )}
       {status?.supported && status.installed && (
         <p className="note ok">
-          Uygulamalarda (Kamera, Teams, Zoom, Meet, OBS) kamera olarak{" "}
-          <strong>PORTHOLE Camera</strong>'yı seçin.{" "}
-          {status.in_use
-            ? streaming
-              ? "Telefon görüntüsü gönderiliyor."
-              : "Bir uygulama kamerayı açtı; görüntü için telefonda kamerayı başlatın."
-            : ""}
+          {t.chooseCameraBefore}
+          <strong>PORTHOLE Camera</strong>
+          {t.chooseCameraAfter}{" "}
+          {status.in_use ? (streaming ? t.sendingPicture : t.appOpenedCamera) : ""}
         </p>
       )}
       {status?.supported && !status.installed && (
         <>
-          <p className="note warn">
-            PORTHOLE Camera henüz kurulu değil; kurulunca tüm uygulamalar telefonu web kamerası
-            olarak görür.
-          </p>
+          <p className="note warn">{t.cameraNotInstalled}</p>
           <div className="row">
             <button className="btn primary" onClick={install} disabled={installing}>
-              {installing ? "Kuruluyor… (UAC penceresini onaylayın)" : "Sanal kamerayı kur"}
+              {installing ? t.installing : t.installCamera}
             </button>
           </div>
         </>

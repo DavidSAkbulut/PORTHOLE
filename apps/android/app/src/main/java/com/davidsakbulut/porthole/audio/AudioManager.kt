@@ -1,6 +1,7 @@
 package com.davidsakbulut.porthole.audio
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.AudioTrack
@@ -9,6 +10,8 @@ import android.media.audiofx.AcousticEchoCanceler
 import android.media.audiofx.AudioEffect
 import android.media.audiofx.AutomaticGainControl
 import android.media.audiofx.NoiseSuppressor
+import com.davidsakbulut.porthole.R
+import com.davidsakbulut.porthole.i18n.Localized
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -35,8 +38,8 @@ fun peakLevel(pcm: ByteArray): Float {
     return peak / 32768f
 }
 
-/** Records the phone microphone as 16-bit mono PCM at [SAMPLE_RATE]. */
-class MicRecorder {
+/** Records the phone microphone as 16-bit mono PCM at [SAMPLE_RATE]; [context] localizes the error messages. */
+class MicRecorder(private val context: Context) {
     private val _frames = MutableSharedFlow<ByteArray>(
         extraBufferCapacity = 8,
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
@@ -63,24 +66,24 @@ class MicRecorder {
     fun start(scope: CoroutineScope): String? {
         if (recorder != null) return null
         val minBuf = AudioRecord.getMinBufferSize(SAMPLE_RATE, CHANNEL_IN, ENCODING)
-        if (minBuf <= 0) return "Mikrofon bu ses biçimini desteklemiyor"
+        if (minBuf <= 0) return Localized.string(context, R.string.mic_unsupported_format)
         // ~40 ms chunks keep latency low on the PC.
         val chunk = maxOf(minBuf, SAMPLE_RATE * 2 / 25)
         val rec = try {
             // VOICE_COMMUNICATION enables the phone's echo cancelling path.
             AudioRecord(MediaRecorder.AudioSource.VOICE_COMMUNICATION, SAMPLE_RATE, CHANNEL_IN, ENCODING, chunk * 2)
         } catch (e: Exception) {
-            return "Mikrofon açılamadı: ${e.message ?: e.javaClass.simpleName}"
+            return Localized.string(context, R.string.mic_open_failed, e.message ?: e.javaClass.simpleName)
         }
         if (rec.state != AudioRecord.STATE_INITIALIZED) {
             rec.release()
-            return "Mikrofon açılamadı (izin yok ya da başka bir uygulama kullanıyor)"
+            return Localized.string(context, R.string.mic_busy)
         }
         try {
             rec.startRecording()
         } catch (e: Exception) {
             rec.release()
-            return "Mikrofon başlatılamadı: ${e.message ?: e.javaClass.simpleName}"
+            return Localized.string(context, R.string.mic_start_failed, e.message ?: e.javaClass.simpleName)
         }
         recorder = rec
         effects = enableVoiceEffects(rec.audioSessionId)

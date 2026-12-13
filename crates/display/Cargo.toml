@@ -10,6 +10,7 @@ repository.workspace = true
 anyhow.workspace = true
 image = { version = "0.25", default-features = false, features = ["jpeg"] }
 platform = { path = "../platform" }
+i18n = { path = "../i18n" }
 
 [target.'cfg(target_os = "windows")'.dependencies]
 windows = { version = "0.58", features = ["Win32_Foundation", "Win32_Graphics_Gdi"] }

@@ -3,6 +3,7 @@
 //! pairing tokens, events and frames work exactly as over Wi-Fi or USB.
 
 use anyhow::Result;
+use i18n::tr;
 use std::sync::Mutex;
 
 /// SDP service class the phone looks up (same value in the Android app).
@@ -17,9 +18,12 @@ static BRIDGE: Mutex<Option<(String, u32)>> = Mutex::new(None);
 /// (`AA:BB:CC:DD:EE:FF`), which goes into the pairing QR code. A failure is
 /// not remembered, so turning Bluetooth on and choosing it again works.
 pub fn start(agent_port: u16) -> Result<String> {
-    let mut running = BRIDGE
-        .lock()
-        .map_err(|_| anyhow::anyhow!("Bluetooth durumu bozuk"))?;
+    let mut running = BRIDGE.lock().map_err(|_| {
+        anyhow::anyhow!(tr!(
+            "Bluetooth state is corrupted",
+            "Bluetooth durumu bozuk"
+        ))
+    })?;
     if let Some((address, _)) = running.as_ref() {
         return Ok(address.clone());
     }
@@ -46,6 +50,7 @@ pub fn format_address(addr: u64) -> String {
 mod imp {
     use super::{SERVICE_UUID_U128, format_address};
     use anyhow::{Context, Result, bail};
+    use i18n::tr;
     use std::io::{Read, Write};
     use std::mem::size_of;
     use std::net::{Shutdown, TcpStream};
@@ -64,7 +69,8 @@ mod imp {
     const ADDR_LEN: i32 = size_of::<SOCKADDR_BTH>() as i32;
 
     fn last_error() -> String {
-        format!("WSA hata {}", unsafe { WSAGetLastError().0 })
+        let code = unsafe { WSAGetLastError().0 };
+        tr!("WSA error {code}", "WSA hata {code}")
     }
 
     pub fn start(agent_port: u16) -> Result<(String, u32)> {
@@ -72,7 +78,12 @@ mod imp {
             let mut data = WSADATA::default();
             let _ = WSAStartup(0x0202, &mut data);
             let server = socket(i32::from(AF_BTH), SOCK_STREAM, BTHPROTO_RFCOMM as i32)
-                .context("Bluetooth kullanılamıyor — PC'de Bluetooth açık mı?")?;
+                .with_context(|| {
+                    tr!(
+                        "Bluetooth is unavailable — is Bluetooth on on this PC?",
+                        "Bluetooth kullanılamıyor — PC'de Bluetooth açık mı?"
+                    )
+                })?;
 
             let local = SOCKADDR_BTH {
                 addressFamily: AF_BTH,
@@ -83,11 +94,15 @@ mod imp {
                 let code = WSAGetLastError().0;
                 closesocket(server);
                 if code == WSAENETDOWN {
-                    bail!(
+                    bail!(tr!(
+                        "Bluetooth is off on this PC — turn it on in Settings › Bluetooth & devices and choose it again",
                         "PC'de Bluetooth kapalı — Ayarlar › Bluetooth ve cihazlar'dan açıp tekrar seçin"
-                    );
+                    ));
                 }
-                bail!("Bluetooth soketi bağlanamadı (WSA hata {code})");
+                bail!(tr!(
+                    "Could not bind the Bluetooth socket (WSA error {code})",
+                    "Bluetooth soketi bağlanamadı (WSA hata {code})"
+                ));
             }
             let mut bound = SOCKADDR_BTH::default();
             let mut len = ADDR_LEN;
@@ -95,7 +110,10 @@ mod imp {
             if listen(server, 4) != 0 {
                 let err = last_error();
                 closesocket(server);
-                bail!("Bluetooth dinlenemiyor ({err})");
+                bail!(tr!(
+                    "Cannot listen on Bluetooth ({err})",
+                    "Bluetooth dinlenemiyor ({err})"
+                ));
             }
             register_service(&mut bound)?;
 
@@ -130,7 +148,11 @@ mod imp {
             ..Default::default()
         };
         if unsafe { WSASetServiceW(&query, RNRSERVICE_REGISTER, 0) } != 0 {
-            bail!("Bluetooth hizmeti kaydedilemedi ({})", last_error());
+            let err = last_error();
+            bail!(tr!(
+                "Could not register the Bluetooth service ({err})",
+                "Bluetooth hizmeti kaydedilemedi ({err})"
+            ));
         }
         Ok(())
     }
@@ -198,7 +220,10 @@ mod imp {
 #[cfg(not(target_os = "windows"))]
 mod imp {
     pub fn start(_agent_port: u16) -> anyhow::Result<(String, u32)> {
-        anyhow::bail!("Bluetooth bağlantısı şimdilik yalnızca Windows'ta destekleniyor")
+        anyhow::bail!(i18n::tr!(
+            "Bluetooth connections are only supported on Windows for now",
+            "Bluetooth bağlantısı şimdilik yalnızca Windows'ta destekleniyor"
+        ))
     }
 }
 

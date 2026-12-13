@@ -1,4 +1,5 @@
 use anyhow::{Result, bail};
+use i18n::tr;
 use platform::Monitor;
 use windows::Win32::Graphics::Gdi::{
     BI_RGB, BITMAPINFO, BITMAPINFOHEADER, BitBlt, CreateCompatibleBitmap, CreateCompatibleDC,
@@ -12,7 +13,7 @@ use windows::Win32::Graphics::Gdi::{
 pub fn capture(m: &Monitor) -> Result<(u32, u32, Vec<u8>)> {
     let (w, h) = (m.width, m.height);
     if w == 0 || h == 0 {
-        bail!("geçersiz monitör boyutu");
+        bail!(tr!("invalid monitor size", "geçersiz monitör boyutu"));
     }
     unsafe {
         let screen = GetDC(None);
@@ -51,7 +52,10 @@ pub fn capture(m: &Monitor) -> Result<(u32, u32, Vec<u8>)> {
 
         blit?;
         if lines == 0 {
-            bail!("ekran görüntüsü alınamadı");
+            bail!(tr!(
+                "could not capture the screen",
+                "ekran görüntüsü alınamadı"
+            ));
         }
         let rgb = bgra
             .as_chunks::<4>()

@@ -13,6 +13,7 @@ members = [
     "crates/automation",
     "crates/platform",
     "crates/vcam",
+    "crates/i18n",
 ]
 
 [workspace.package]

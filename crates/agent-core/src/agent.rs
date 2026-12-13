@@ -12,6 +12,7 @@ use axum::{
     response::{IntoResponse, Response},
     routing::get,
 };
+use i18n::tr;
 use monitoring::SystemMonitor;
 use std::collections::HashMap;
 use std::net::SocketAddr;
@@ -189,18 +190,21 @@ impl Session {
                     DisplayClaim::Owner => (wanted, Role::Owner),
                     DisplayClaim::Extend => (wanted, Role::Extender),
                     DisplayClaim::Viewer { owner, mode } => {
-                        let note = format!(
+                        let note = tr!(
+                            "{owner} sets the display mode ({mode}); showing the same picture here",
                             "Ekran modunu {owner} belirliyor ({mode}); aynı görüntü burada da gösteriliyor"
                         );
                         let _ = self.out.try_send(text(&Reply::err(note)));
                         (mode, Role::Viewer)
                     }
                     DisplayClaim::Full { first } => {
-                        let note = format!(
-                            "En fazla {} telefon PC ekranını genişletebilir (toplam {} ekran); \
-                             bu telefon {first} ile aynı ekranı gösteriyor",
-                            crate::displays::MAX_EXTENDED,
-                            crate::displays::MAX_EXTENDED + 1
+                        let max = crate::displays::MAX_EXTENDED;
+                        let total = max + 1;
+                        let note = tr!(
+                            "At most {max} phones can extend the PC screen ({total} screens in all); \
+                             this phone shows the same screen as {first}",
+                            "En fazla {max} telefon PC ekranını genişletebilir (toplam {total} ekran); \
+                             bu telefon {first} ile aynı ekranı gösteriyor"
                         );
                         let _ = self.out.try_send(text(&Reply::err(note)));
                         ("extend".to_string(), Role::Viewer)

@@ -19,8 +19,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.davidsakbulut.porthole.R
 import androidx.compose.ui.unit.sp
 import com.davidsakbulut.porthole.model.ProcessInfo
 import com.davidsakbulut.porthole.model.SystemSnapshot
@@ -37,11 +40,12 @@ private fun rate(kb: Long): String = when {
     else -> "$kb KB/s"
 }
 
+@Composable
 private fun uptime(secs: Long): String {
     val d = secs / 86_400
     val h = (secs % 86_400) / 3600
     val m = (secs % 3600) / 60
-    return if (d > 0) "${d}g ${h}s" else "${h}s ${m}dk"
+    return if (d > 0) stringResource(R.string.uptime_days_hours, d, h) else stringResource(R.string.uptime_hours_minutes, h, m)
 }
 
 @Composable
@@ -55,16 +59,16 @@ fun SystemHealthScreen(vm: AppViewModel) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        ScreenTitle("System Health", "Canlı telemetri · süreçleri buradan kapatın") {
-            if (snap != null) Badge("LIVE", Teal500, Teal500.copy(alpha = 0.15f), Teal500.copy(alpha = 0.3f))
-            else Badge("OFFLINE", Slate400, Navy800, Navy600)
+        ScreenTitle(stringResource(R.string.title_health), stringResource(R.string.health_subtitle)) {
+            if (snap != null) Badge(stringResource(R.string.badge_live), Teal500, Teal500.copy(alpha = 0.15f), Teal500.copy(alpha = 0.3f))
+            else Badge(stringResource(R.string.badge_offline), Slate400, Navy800, Navy600)
         }
         val s = snap
         if (s == null) {
             PCard(Modifier.fillMaxWidth()) {
-                Text("Veri yok", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.health_no_data), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "Masaüstü ajanına bağlanınca CPU, bellek, disk, ağ ve süreç verileri burada canlı akar.",
+                    stringResource(R.string.health_no_data_body),
                     color = Slate400, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp),
                 )
             }
@@ -77,20 +81,20 @@ fun SystemHealthScreen(vm: AppViewModel) {
         AlertDialog(
             onDismissRequest = { target = null },
             containerColor = Navy800,
-            title = { Text("${p.name} kapatılsın mı?", color = Color.White, fontSize = 16.sp) },
+            title = { Text(stringResource(R.string.health_kill_title, p.name), color = Color.White, fontSize = 16.sp) },
             text = {
                 Text(
-                    "PID ${p.pid} sonlandırılacak. Kaydedilmemiş veriler kaybolabilir.",
+                    stringResource(R.string.health_kill_body, p.pid),
                     color = Slate300, fontSize = 13.sp,
                 )
             },
             confirmButton = {
                 TextButton(onClick = { vm.killProcess(p.pid); target = null }) {
-                    Text("Kapat", color = Rose400, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.health_kill), color = Rose400, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { target = null }) { Text("Vazgeç", color = Slate300) }
+                TextButton(onClick = { target = null }) { Text(stringResource(R.string.action_cancel), color = Slate300) }
             },
         )
     }
@@ -101,11 +105,13 @@ private fun HealthContent(s: SystemSnapshot, cpuHistory: List<Float>, memHistory
     val memPct = if (s.mem_total_mb > 0) s.mem_used_mb * 100f / s.mem_total_mb else 0f
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         MetricCard(
-            "CPU", "${s.cpu_usage.toInt()}%", "${s.cpu_per_core.size} Threads", uptime(s.uptime_secs),
+            "CPU", stringResource(R.string.percent, s.cpu_usage.toInt()),
+            pluralStringResource(R.plurals.health_threads, s.cpu_per_core.size, s.cpu_per_core.size), uptime(s.uptime_secs),
             s.cpu_usage / 100f, Teal500, cpuHistory, Modifier.weight(1f),
         )
         MetricCard(
-            "RAM", "${memPct.toInt()}%", "${gb(s.mem_used_mb)}/${gb(s.mem_total_mb)} GB", "Bellek",
+            "RAM", stringResource(R.string.percent, memPct.toInt()), "${gb(s.mem_used_mb)}/${gb(s.mem_total_mb)} GB",
+            stringResource(R.string.health_memory),
             memPct / 100f, Cyan400, memHistory, Modifier.weight(1f),
         )
     }
@@ -113,7 +119,7 @@ private fun HealthContent(s: SystemSnapshot, cpuHistory: List<Float>, memHistory
     val diskFrac = if (s.disk_total_gb > 0) (s.disk_used_gb / s.disk_total_gb).toFloat() else 0f
     PCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Disk (tüm sürücüler)", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.health_disk_all), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             MonoText(
                 String.format(Locale.US, "%.0f / %.0f GB (%d%%)", s.disk_used_gb, s.disk_total_gb, (diskFrac * 100).toInt()),
                 Teal500, 12.sp, FontWeight.SemiBold,
@@ -124,13 +130,16 @@ private fun HealthContent(s: SystemSnapshot, cpuHistory: List<Float>, memHistory
     }
 
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        StatTile("Disk I/O", "↓ ${rate(s.disk_read_kb)}", sub = "↑ ${rate(s.disk_write_kb)}", modifier = Modifier.weight(1f))
-        StatTile("Swap", "${gb(s.swap_used_mb)} GB", sub = "/ ${gb(s.swap_total_mb)} GB", modifier = Modifier.weight(1f))
-        StatTile("Network", "↓ ${rate(s.net_rx_kb)}", Cyan400, sub = "↑ ${rate(s.net_tx_kb)}", modifier = Modifier.weight(1f))
+        StatTile(stringResource(R.string.health_disk_io), "↓ ${rate(s.disk_read_kb)}", sub = "↑ ${rate(s.disk_write_kb)}", modifier = Modifier.weight(1f))
+        StatTile(stringResource(R.string.health_swap), "${gb(s.swap_used_mb)} GB", sub = "/ ${gb(s.swap_total_mb)} GB", modifier = Modifier.weight(1f))
+        StatTile(stringResource(R.string.health_network), "↓ ${rate(s.net_rx_kb)}", Cyan400, sub = "↑ ${rate(s.net_tx_kb)}", modifier = Modifier.weight(1f))
     }
 
     PCard(Modifier.fillMaxWidth(), padding = 12.dp) {
-        SectionLabel("Aktif Süreçler", trailing = "CPU'ya göre ilk ${s.processes.size}")
+        SectionLabel(
+            stringResource(R.string.health_processes),
+            trailing = stringResource(R.string.health_top_by_cpu, s.processes.size),
+        )
         Spacer(Modifier.height(6.dp))
         s.processes.forEachIndexed { i, p ->
             val color = when (i) { 0 -> Teal500; 1 -> Cyan400; else -> Slate400 }
@@ -147,7 +156,7 @@ private fun HealthContent(s: SystemSnapshot, cpuHistory: List<Float>, memHistory
                 ) {
                     Icon(Icons.Outlined.Close, null, tint = Rose400, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Kapat", color = Rose400, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.health_kill), color = Rose400, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }

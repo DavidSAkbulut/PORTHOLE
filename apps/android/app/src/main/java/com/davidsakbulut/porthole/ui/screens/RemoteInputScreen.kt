@@ -25,7 +25,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.davidsakbulut.porthole.R
 import androidx.compose.ui.unit.sp
 import com.davidsakbulut.porthole.model.InputEvent
 import com.davidsakbulut.porthole.ui.components.*
@@ -39,8 +41,11 @@ private const val SCROLL_DP_PER_NOTCH = 24f
 fun RemoteInputScreen(vm: AppViewModel) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        ScreenTitle("Remote Input", if (tab == 0) "Dokunmatik yüzey · kaydırma" else "Windows ekran klavyesi")
-        Segmented(listOf("Fare", "Ekran klavyesi"), tab, { tab = it }, Modifier.fillMaxWidth(), fill = true)
+        ScreenTitle(
+            stringResource(R.string.title_input),
+            stringResource(if (tab == 0) R.string.input_subtitle_mouse else R.string.input_subtitle_keyboard),
+        )
+        Segmented(listOf(stringResource(R.string.input_tab_mouse), stringResource(R.string.input_tab_keyboard)), tab, { tab = it }, Modifier.fillMaxWidth(), fill = true)
         if (tab == 0) MousePane(vm, Modifier.weight(1f)) else KeyboardPane(vm, Modifier.weight(1f))
     }
 }
@@ -54,9 +59,9 @@ private fun MousePane(vm: AppViewModel, modifier: Modifier) {
             ScrollStrip(vm, Modifier.width(40.dp).fillMaxHeight())
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            MouseButton("Sol tık", Modifier.weight(2f)) { vm.send(InputEvent.MouseClick("left")) }
-            MouseButton("Orta", Modifier.weight(1f)) { vm.send(InputEvent.MouseClick("middle")) }
-            MouseButton("Sağ tık", Modifier.weight(2f)) { vm.send(InputEvent.MouseClick("right")) }
+            MouseButton(stringResource(R.string.mouse_left), Modifier.weight(2f)) { vm.send(InputEvent.MouseClick("left")) }
+            MouseButton(stringResource(R.string.mouse_middle), Modifier.weight(1f)) { vm.send(InputEvent.MouseClick("middle")) }
+            MouseButton(stringResource(R.string.mouse_right), Modifier.weight(2f)) { vm.send(InputEvent.MouseClick("right")) }
         }
     }
 }
@@ -117,8 +122,8 @@ private fun Trackpad(vm: AppViewModel, speed: Float, modifier: Modifier) {
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(Icons.Outlined.TouchApp, null, tint = Teal500.copy(alpha = 0.6f), modifier = Modifier.size(32.dp))
-            Text("Dokunmatik yüzey", color = Slate300, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-            MonoText("Dokun: tık · 2×: çift · Basılı: sağ", Teal500, 10.sp)
+            Text(stringResource(R.string.touchpad), color = Slate300, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+            MonoText(stringResource(R.string.touchpad_hint), Teal500, 10.sp)
         }
     }
 }
@@ -147,7 +152,7 @@ private fun ScrollStrip(vm: AppViewModel, modifier: Modifier) {
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         Text("▲", color = Slate400, fontSize = 12.sp, modifier = Modifier.clickable { vm.send(InputEvent.MouseScroll(0f, -3f)) })
-        "SCROLL".forEach { MonoText(it.toString(), Slate400, 9.sp) }
+        stringResource(R.string.scroll_strip).forEach { MonoText(it.toString(), Slate400, 9.sp) }
         Text("▼", color = Slate400, fontSize = 12.sp, modifier = Modifier.clickable { vm.send(InputEvent.MouseScroll(0f, 3f)) })
     }
 }

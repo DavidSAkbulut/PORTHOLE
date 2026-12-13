@@ -1,5 +1,6 @@
 //! Phone → PC events and the replies they produce.
 
+use i18n::tr;
 use serde::{Deserialize, Serialize};
 
 /// Every field a phone event may carry; `kind` selects which ones apply.
@@ -86,7 +87,7 @@ pub fn status() -> Reply {
     }
 }
 
-fn result(r: anyhow::Result<()>, ok: &str) -> Reply {
+fn result(r: anyhow::Result<()>, ok: String) -> Reply {
     match r {
         Ok(()) => Reply::ok(ok),
         Err(e) => Reply::err(e.to_string()),
@@ -118,19 +119,23 @@ pub fn handle_control(ev: &Event) -> Option<Vec<Reply>> {
         "set_volume" => {
             let level = ev.level.unwrap_or(0.0).clamp(0.0, 100.0);
             let r = platform::set_master_volume(level / 100.0);
-            vec![result(r, &format!("Ses %{}", level.round())), status()]
+            let level = level.round();
+            vec![result(r, tr!("Volume {level}%", "Ses %{level}")), status()]
         }
         "set_brightness" => {
             let level = ev.level.unwrap_or(0.0).clamp(0.0, 100.0) as u8;
             let r = platform::set_brightness(level);
-            vec![result(r, &format!("Ekran ışığı %{level}")), status()]
+            vec![
+                result(r, tr!("Brightness {level}%", "Ekran ışığı %{level}")),
+                status(),
+            ]
         }
         "kill_process" => match ev.pid {
             Some(pid) => match platform::kill_process(pid) {
-                Ok(name) => vec![Reply::ok(format!("{name} kapatıldı"))],
+                Ok(name) => vec![Reply::ok(tr!("{name} closed", "{name} kapatıldı"))],
                 Err(e) => vec![Reply::err(e.to_string())],
             },
-            None => vec![Reply::err("PID eksik")],
+            None => vec![Reply::err(tr!("Missing PID", "PID eksik"))],
         },
         "button_press" => {
             let action = ev.action.as_deref().unwrap_or("");
@@ -152,28 +157,35 @@ fn button(action: &str) -> Reply {
         "mute_toggle" => {
             let r = platform::muted().and_then(|m| platform::set_muted(!m).map(|()| !m));
             match r {
-                Ok(true) => Reply::ok("Ses kapatıldı"),
-                Ok(false) => Reply::ok("Ses açıldı"),
+                Ok(true) => Reply::ok(tr!("Sound muted", "Ses kapatıldı")),
+                Ok(false) => Reply::ok(tr!("Sound unmuted", "Ses açıldı")),
                 Err(e) => Reply::err(e.to_string()),
             }
         }
-        "lock" => result(platform::lock_workstation(), "PC kilitlendi"),
+        "lock" => result(
+            platform::lock_workstation(),
+            tr!("PC locked", "PC kilitlendi"),
+        ),
         "calculator" => match platform::calculator_toggle() {
-            Ok(true) => Reply::ok("Hesap makinesi açıldı"),
-            Ok(false) => Reply::ok("Hesap makinesi kapatıldı"),
+            Ok(true) => Reply::ok(tr!("Calculator opened", "Hesap makinesi açıldı")),
+            Ok(false) => Reply::ok(tr!("Calculator closed", "Hesap makinesi kapatıldı")),
             Err(e) => Reply::err(e.to_string()),
         },
-        // No vendor-neutral Windows API exists for keyboard backlights.
-        "kb_backlight" => Reply::err(
-            "Klavye ışığı Windows'tan ayarlanamıyor; üreticinin Fn tuşu/yazılımı gerekir",
-        ),
-        "screenshot" if input::button_action(action) => {
-            Reply::ok("Ekran görüntüsü Resimler\\Ekran Görüntüleri klasörüne kaydedildi")
+        "task_manager" if input::button_action(action) => {
+            Reply::ok(tr!("Task Manager opened", "Görev Yöneticisi açıldı"))
         }
-        "start_menu" if input::button_action(action) => Reply::ok("Başlat menüsü"),
-        "alt_tab" if input::button_action(action) => Reply::ok("Uygulama değiştirildi"),
+        "screenshot" if input::button_action(action) => Reply::ok(tr!(
+            "Screenshot saved to Pictures\\Screenshots",
+            "Ekran görüntüsü Resimler\\Ekran Görüntüleri klasörüne kaydedildi"
+        )),
+        "start_menu" if input::button_action(action) => {
+            Reply::ok(tr!("Start menu", "Başlat menüsü"))
+        }
+        "alt_tab" if input::button_action(action) => {
+            Reply::ok(tr!("Switched app", "Uygulama değiştirildi"))
+        }
         other if input::button_action(other) => Reply::ok(""),
-        other => Reply::err(format!("Bilinmeyen komut: {other}")),
+        other => Reply::err(tr!("Unknown command: {other}", "Bilinmeyen komut: {other}")),
     }
 }
 

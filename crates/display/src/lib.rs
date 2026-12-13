@@ -33,8 +33,8 @@ fn encode(w: u32, h: u32, rgb: Vec<u8>) -> Result<Vec<u8>> {
 }
 
 fn encode_with(w: u32, h: u32, rgb: Vec<u8>, max_edge: u32, quality: u8) -> Result<Vec<u8>> {
-    let img: ImageBuffer<Rgb<u8>, _> =
-        ImageBuffer::from_raw(w, h, rgb).ok_or_else(|| anyhow::anyhow!("bozuk kare"))?;
+    let img: ImageBuffer<Rgb<u8>, _> = ImageBuffer::from_raw(w, h, rgb)
+        .ok_or_else(|| anyhow::anyhow!(i18n::tr!("corrupted frame", "bozuk kare")))?;
     let scale = (max_edge as f32 / w.max(h) as f32).min(1.0);
     let img = if scale < 1.0 {
         let (nw, nh) = ((w as f32 * scale) as u32, (h as f32 * scale) as u32);
@@ -54,7 +54,10 @@ fn capture_rgb(monitor: &Monitor) -> Result<(u32, u32, Vec<u8>)> {
 
 #[cfg(not(target_os = "windows"))]
 fn capture_rgb(_monitor: &Monitor) -> Result<(u32, u32, Vec<u8>)> {
-    anyhow::bail!("ekran yakalama yalnızca Windows'ta destekleniyor")
+    anyhow::bail!(i18n::tr!(
+        "screen capture is only supported on Windows",
+        "ekran yakalama yalnızca Windows'ta destekleniyor"
+    ))
 }
 
 #[cfg(test)]

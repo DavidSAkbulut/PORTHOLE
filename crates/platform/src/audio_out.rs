@@ -5,6 +5,7 @@
 //! "CABLE Input", which makes the phone show up as a microphone in other apps.
 
 use anyhow::{Result, bail};
+use i18n::tr;
 use std::collections::VecDeque;
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::time::Duration;
@@ -26,7 +27,7 @@ pub fn output_devices() -> Vec<String> {
             let mut caps = WAVEOUTCAPSW::default();
             let size = std::mem::size_of::<WAVEOUTCAPSW>() as u32;
             if unsafe { waveOutGetDevCapsW(id as usize, &mut caps, size) } != 0 {
-                return format!("Çıkış {id}");
+                return tr!("Output {id}", "Çıkış {id}");
             }
             // WAVEOUTCAPSW is packed: copy the name out before borrowing it.
             let name = caps.szPname;
@@ -52,7 +53,10 @@ impl PcmPlayer {
         match ready_rx.recv_timeout(Duration::from_secs(3)) {
             Ok(Ok(())) => Ok(Self { tx }),
             Ok(Err(e)) => Err(e),
-            Err(_) => bail!("ses çıkışı açılamadı (zaman aşımı)"),
+            Err(_) => bail!(tr!(
+                "could not open the audio output (timed out)",
+                "ses çıkışı açılamadı (zaman aşımı)"
+            )),
         }
     }
 
@@ -80,7 +84,10 @@ fn run(device: u32, rate: u32, rx: Receiver<Vec<u8>>, ready: Sender<Result<()>>)
     let mut handle = HWAVEOUT::default();
     let code = unsafe { waveOutOpen(Some(&mut handle), device, &format, 0, 0, CALLBACK_NULL) };
     if code != 0 {
-        let _ = ready.send(Err(anyhow::anyhow!("ses çıkışı açılamadı (kod {code})")));
+        let _ = ready.send(Err(anyhow::anyhow!(tr!(
+            "could not open the audio output (code {code})",
+            "ses çıkışı açılamadı (kod {code})"
+        ))));
         return;
     }
     let _ = ready.send(Ok(()));

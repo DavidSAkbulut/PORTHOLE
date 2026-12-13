@@ -1,6 +1,7 @@
 package com.davidsakbulut.porthole
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -25,6 +26,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.davidsakbulut.porthole.i18n.Localized
 import com.davidsakbulut.porthole.model.Notice
 import com.davidsakbulut.porthole.transport.ConnState
 import com.davidsakbulut.porthole.ui.components.*
@@ -37,26 +39,45 @@ import kotlinx.coroutines.delay
 class MainActivity : ComponentActivity() {
     private val vm: AppViewModel by viewModels()
 
+    /** Below Android 13 the chosen app language is applied here (13+ does it itself). */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(Localized.context(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         CrashLog.install(applicationContext)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        syncPlatformLanguage()
         if (savedInstanceState == null) handlePairingLink(intent)
-        setContent { PortholeTheme { PortholeApp(vm) } }
+        setContent { PortholeTheme { PortholeApp(vm, onLanguage = ::changeLanguage) } }
         if (savedInstanceState == null) showLastCrash()
     }
 
-    /** "PORTHOLE çöktü" with the stack trace from last time, ready to copy. */
+    /** Stores the new language and switches to it right away. */
+    private fun changeLanguage(language: String) {
+        if (Localized.normalize(language) == vm.settings.value.language) return
+        vm.setLanguage(language)
+        Localized.apply(this, language)
+    }
+
+    /** On Android 13+ the language can also be changed in system settings: show that choice. */
+    private fun syncPlatformLanguage() {
+        val platform = Localized.platformLanguage(this) ?: return
+        if (platform != vm.settings.value.language) vm.setLanguage(platform)
+    }
+
+    /** "PORTHOLE crashed" with the stack trace from last time, ready to copy. */
     private fun showLastCrash() {
         val crash = CrashLog.takeLast(this) ?: return
         android.app.AlertDialog.Builder(this)
-            .setTitle("PORTHOLE son açılışta çöktü")
+            .setTitle(R.string.crash_title)
             .setMessage(crash)
-            .setPositiveButton("Kopyala") { _, _ ->
+            .setPositiveButton(R.string.action_copy) { _, _ ->
                 getSystemService(android.content.ClipboardManager::class.java)
                     ?.setPrimaryClip(android.content.ClipData.newPlainText("PORTHOLE crash", crash))
             }
-            .setNegativeButton("Kapat", null)
+            .setNegativeButton(R.string.action_close, null)
             .show()
     }
 
@@ -73,7 +94,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun PortholeApp(vm: AppViewModel) {
+private fun PortholeApp(vm: AppViewModel, onLanguage: (String) -> Unit) {
     val nav = rememberNavController()
     val conn by vm.connState.collectAsState()
     val settings by vm.settings.collectAsState()
@@ -135,7 +156,7 @@ private fun PortholeApp(vm: AppViewModel) {
             }
             NavHost(nav, startDestination = Dest.HOME.route, modifier = Modifier.weight(1f)) {
                 composable(Dest.HOME.route) {
-                    HomeScreen(vm, onScan = { nav.navigate(SCAN_ROUTE) }, onOpen = nav::navigateTop)
+                    HomeScreen(vm, onScan = { nav.navigate(SCAN_ROUTE) }, onOpen = nav::navigateTop, onLanguage = onLanguage)
                 }
                 composable(Dest.DISPLAY.route) { DisplayScreen(vm) }
                 composable(Dest.HEALTH.route) { SystemHealthScreen(vm) }

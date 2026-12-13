@@ -86,7 +86,10 @@ mod imp {
     pub fn prepare_monitors() {}
 
     pub fn install(_dir: &Path) -> Result<i32, String> {
-        Err("sanal ekran sürücüsü yalnızca Windows'ta kurulur".into())
+        Err(i18n::tr!(
+            "the virtual display driver can only be installed on Windows",
+            "sanal ekran sürücüsü yalnızca Windows'ta kurulur"
+        ))
     }
 }
 

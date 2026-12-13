@@ -40,7 +40,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.davidsakbulut.porthole.R
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
@@ -80,10 +82,10 @@ fun ScannerScreen(onCode: (String) -> Boolean, onClose: () -> Unit) {
             ) {
                 Icon(Icons.Outlined.PhotoCamera, null, tint = Teal500, modifier = Modifier.size(48.dp))
                 Text(
-                    "QR kodu okumak için kamera izni gerekiyor.",
+                    stringResource(R.string.scan_permission),
                     color = Color.White, fontSize = 15.sp, textAlign = TextAlign.Center,
                 )
-                PrimaryButton("Kameraya izin ver", Icons.Outlined.PhotoCamera, Modifier.fillMaxWidth()) {
+                PrimaryButton(stringResource(R.string.scan_allow), Icons.Outlined.PhotoCamera, Modifier.fillMaxWidth()) {
                     launcher.launch(Manifest.permission.CAMERA)
                 }
             }
@@ -92,7 +94,7 @@ fun ScannerScreen(onCode: (String) -> Boolean, onClose: () -> Unit) {
             Modifier.statusBarsPadding().padding(16.dp).size(42.dp).clip(CircleShape)
                 .background(Navy900.copy(alpha = 0.7f)).clickable(onClick = onClose),
             contentAlignment = Alignment.Center,
-        ) { Icon(Icons.Outlined.Close, "Kapat", tint = Color.White) }
+        ) { Icon(Icons.Outlined.Close, stringResource(R.string.action_close), tint = Color.White) }
     }
 }
 
@@ -178,9 +180,9 @@ private fun ScanOverlay() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text("PC'deki QR kodu okutun", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.scan_qr_on_pc), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
             Text(
-                "PORTHOLE Agent'ta Wi-Fi, USB ya da Bluetooth seçince QR kod oluşur.",
+                stringResource(R.string.scan_body),
                 color = Slate300, fontSize = 12.sp, textAlign = TextAlign.Center,
             )
         }

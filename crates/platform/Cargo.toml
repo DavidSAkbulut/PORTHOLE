@@ -10,6 +10,7 @@ repository.workspace = true
 anyhow.workspace = true
 serde.workspace = true
 sysinfo.workspace = true
+i18n = { path = "../i18n" }
 
 [target.'cfg(target_os = "windows")'.dependencies]
 windows = { version = "0.58", features = [

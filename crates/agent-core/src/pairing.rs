@@ -2,6 +2,7 @@
 //! the desktop shows as a QR code and the phone scans.
 
 use anyhow::{Context, Result, bail};
+use i18n::tr;
 use serde::{Deserialize, Serialize};
 use std::net::{Ipv4Addr, UdpSocket};
 use std::path::PathBuf;
@@ -133,13 +134,18 @@ pub fn adb_reverse(port: u16) -> Result<Vec<String>> {
     let adb = adb_path();
     let mut cmd = Command::new(&adb);
     hide_console(&mut cmd);
-    let devices = cmd
-        .arg("devices")
-        .output()
-        .context("adb bulunamadı — Android platform-tools kurulu olmalı")?;
+    let devices = cmd.arg("devices").output().with_context(|| {
+        tr!(
+            "adb not found — Android platform-tools must be installed",
+            "adb bulunamadı — Android platform-tools kurulu olmalı"
+        )
+    })?;
     let serials = parse_devices(&String::from_utf8_lossy(&devices.stdout));
     if serials.is_empty() {
-        bail!("USB ile bağlı telefon yok (USB hata ayıklama açık mı?)");
+        bail!(tr!(
+            "No phone connected over USB (is USB debugging on?)",
+            "USB ile bağlı telefon yok (USB hata ayıklama açık mı?)"
+        ));
     }
     let spec = format!("tcp:{port}");
     let mut ready = Vec::new();
@@ -157,7 +163,11 @@ pub fn adb_reverse(port: u16) -> Result<Vec<String>> {
         }
     }
     if ready.is_empty() {
-        bail!("adb reverse başarısız: {}", errors.join("; "));
+        let errors = errors.join("; ");
+        bail!(tr!(
+            "adb reverse failed: {errors}",
+            "adb reverse başarısız: {errors}"
+        ));
     }
     Ok(ready)
 }

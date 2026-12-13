@@ -4,6 +4,7 @@
 use agent_core::commands::Reply;
 use agent_core::peripherals::MicOutput;
 use agent_core::{Agent, AppState, ClientInfo, Config, Transport, pairing};
+use i18n::tr;
 use platform::VirtualDisplay;
 use qrcode::{QrCode, render::svg};
 use serde::Serialize;
@@ -13,7 +14,13 @@ use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent}
 use tauri::{AppHandle, Manager, WindowEvent};
 
 mod devices;
+mod language;
 mod vdd;
+
+/// Applies the saved (or Windows) UI language; see `language.rs`.
+pub fn init_language() {
+    language::init();
+}
 
 /// Logs go to `agent.log` in the agent's data folder (started fresh each run),
 /// so connection problems can be looked at after the fact; the console when
@@ -135,10 +142,20 @@ async fn pairing_qr(
         Transport::Wifi => match pairing::lan_ip() {
             Some(ip) => (
                 true,
-                format!("Telefon ve PC aynı Wi-Fi ağında olmalı · {ip}:{}", port()),
+                {
+                    let port = port();
+                    tr!(
+                        "Phone and PC must be on the same Wi-Fi network · {ip}:{port}",
+                        "Telefon ve PC aynı Wi-Fi ağında olmalı · {ip}:{port}"
+                    )
+                },
                 Some(ip.to_string()),
             ),
-            None => (false, "Ağ bağlantısı bulunamadı".to_string(), None),
+            None => (
+                false,
+                tr!("No network connection found", "Ağ bağlantısı bulunamadı"),
+                None,
+            ),
         },
         Transport::Usb => {
             let result = tauri::async_runtime::spawn_blocking(|| pairing::adb_reverse(port()))
@@ -147,7 +164,13 @@ async fn pairing_qr(
             match result {
                 Ok(devices) => (
                     true,
-                    format!("USB hazır · {} cihaz (adb reverse)", devices.len()),
+                    {
+                        let n = devices.len();
+                        tr!(
+                            "USB ready · {n} device(s) (adb reverse)",
+                            "USB hazır · {n} cihaz (adb reverse)"
+                        )
+                    },
                     Some("127.0.0.1".to_string()),
                 ),
                 Err(e) => (false, e.to_string(), Some("127.0.0.1".to_string())),
@@ -161,7 +184,8 @@ async fn pairing_qr(
             match result {
                 Ok(address) => (
                     true,
-                    format!(
+                    tr!(
+                        "Bluetooth ready · {address} · both devices ask to confirm pairing on the first connection",
                         "Bluetooth hazır · {address} · ilk bağlantıda iki cihazda da eşleşme onayı istenir"
                     ),
                     Some(address),
@@ -220,7 +244,10 @@ fn open_driver_page() -> Result<(), String> {
             .map_err(|e| e.to_string())
     }
     #[cfg(not(target_os = "windows"))]
-    Err(format!("Tarayıcıda açın: {DRIVER_URL}"))
+    Err(tr!(
+        "Open in a browser: {DRIVER_URL}",
+        "Tarayıcıda açın: {DRIVER_URL}"
+    ))
 }
 
 /// Installs the bundled virtual display driver (one UAC prompt).
@@ -231,10 +258,22 @@ async fn install_virtual_display(app: AppHandle) -> Result<String, String> {
         .await
         .map_err(|e| e.to_string())??;
     match code {
-        0 => Ok("Sanal ekran hazır. Telefonda Genişlet'i seçin.".into()),
-        vdd::REBOOT => Ok("Sanal ekran kuruldu; etkin olması için PC'yi yeniden başlatın.".into()),
-        1223 => Err("Yönetici izni verilmedi; sürücü kurulmadı.".into()),
-        other => Err(format!("Sürücü kurulamadı (kod {other}).")),
+        0 => Ok(tr!(
+            "Virtual display ready. Choose Extend on the phone.",
+            "Sanal ekran hazır. Telefonda Genişlet'i seçin."
+        )),
+        vdd::REBOOT => Ok(tr!(
+            "Virtual display installed; restart the PC to activate it.",
+            "Sanal ekran kuruldu; etkin olması için PC'yi yeniden başlatın."
+        )),
+        1223 => Err(tr!(
+            "Administrator rights were not granted; the driver was not installed.",
+            "Yönetici izni verilmedi; sürücü kurulmadı."
+        )),
+        other => Err(tr!(
+            "Could not install the driver (code {other}).",
+            "Sürücü kurulamadı (kod {other})."
+        )),
     }
 }
 
@@ -254,8 +293,14 @@ async fn install_webcam(app: AppHandle) -> Result<String, String> {
         .await
         .map_err(|e| e.to_string())??;
     match code {
-        0 => Ok("PORTHOLE Camera hazır. Uygulamalarda kamera olarak seçin.".into()),
-        other => Err(format!("Sanal kamera kurulamadı (kod {other}).")),
+        0 => Ok(tr!(
+            "PORTHOLE Camera ready. Choose it as the camera in your apps.",
+            "PORTHOLE Camera hazır. Uygulamalarda kamera olarak seçin."
+        )),
+        other => Err(tr!(
+            "Could not install the virtual camera (code {other}).",
+            "Sanal kamera kurulamadı (kod {other})."
+        )),
     }
 }
 
@@ -279,7 +324,7 @@ fn checked(value: &str, allowed: &[&str]) -> Result<String, String> {
     allowed
         .contains(&value)
         .then(|| value.to_string())
-        .ok_or_else(|| format!("geçersiz değer: {value}"))
+        .ok_or_else(|| tr!("invalid value: {value}", "geçersiz değer: {value}"))
 }
 
 /// Starts, stops or flips a phone's camera from the PC.
@@ -300,7 +345,7 @@ fn camera_control(
     {
         Ok(())
     } else {
-        Err("Telefona ulaşılamadı".into())
+        Err(tr!("Could not reach the phone", "Telefona ulaşılamadı"))
     }
 }
 
@@ -311,7 +356,7 @@ fn mic_control(id: u64, action: String, state: tauri::State<'_, Shared>) -> Resu
     if state.0.send_to(id, &Reply::MicControl { action }) {
         Ok(())
     } else {
-        Err("Telefona ulaşılamadı".into())
+        Err(tr!("Could not reach the phone", "Telefona ulaşılamadı"))
     }
 }
 
@@ -339,7 +384,8 @@ fn mic_info(id: u64, state: tauri::State<'_, Shared>) -> MicInfo {
 /// Chooses where the phone microphone plays: `off`, `default` or a device.
 #[tauri::command]
 fn set_mic_output(output: String, state: tauri::State<'_, Shared>) -> Result<(), String> {
-    let choice = MicOutput::parse(&output).ok_or_else(|| format!("geçersiz çıkış: {output}"))?;
+    let choice = MicOutput::parse(&output)
+        .ok_or_else(|| tr!("invalid output: {output}", "geçersiz çıkış: {output}"))?;
     state.0.peripherals.set_output(choice);
     Ok(())
 }
@@ -358,11 +404,42 @@ fn show_main(app: &AppHandle) {
     }
 }
 
+const TRAY: &str = "porthole";
+
+/// The tray menu, in the current language.
+fn tray_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
+    let show = MenuItem::with_id(
+        app,
+        "show",
+        tr!("Show PORTHOLE", "PORTHOLE'u göster"),
+        true,
+        None::<&str>,
+    )?;
+    let quit = MenuItem::with_id(app, "quit", tr!("Quit", "Çıkış"), true, None::<&str>)?;
+    Menu::with_items(app, &[&show, &quit])
+}
+
+/// The UI language in use: `"en"` or `"tr"`.
+#[tauri::command]
+fn get_language() -> &'static str {
+    language::current()
+}
+
+/// Switches the language for the agent's own texts (replies to phones, errors,
+/// the tray menu) and remembers it. Returns the tag now in use.
+#[tauri::command]
+fn set_language(lang: String, app: AppHandle) -> Result<&'static str, String> {
+    let tag = language::set(&lang)?;
+    if let Some(tray) = app.tray_by_id(TRAY) {
+        let menu = tray_menu(&app).map_err(|e| e.to_string())?;
+        tray.set_menu(Some(menu)).map_err(|e| e.to_string())?;
+    }
+    Ok(tag)
+}
+
 fn build_tray(app: &AppHandle) -> tauri::Result<()> {
-    let show = MenuItem::with_id(app, "show", "PORTHOLE'u göster", true, None::<&str>)?;
-    let quit = MenuItem::with_id(app, "quit", "Çıkış", true, None::<&str>)?;
-    let menu = Menu::with_items(app, &[&show, &quit])?;
-    let mut tray = TrayIconBuilder::with_id("porthole")
+    let menu = tray_menu(app)?;
+    let mut tray = TrayIconBuilder::with_id(TRAY)
         .tooltip("PORTHOLE Agent")
         .menu(&menu)
         .show_menu_on_left_click(false)
@@ -412,7 +489,9 @@ pub fn run() {
             set_mic_output,
             install_virtual_display,
             webcam_status,
-            install_webcam
+            install_webcam,
+            get_language,
+            set_language
         ])
         .setup(move |app| {
             build_tray(app.handle())?;

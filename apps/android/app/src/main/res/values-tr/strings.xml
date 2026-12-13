@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bluetooth -->
+    <string name="bt_no_adapter">Bu telefonda Bluetooth yok</string>
+    <string name="bt_phone_off">Telefonda Bluetooth kapalı</string>
+    <string name="bt_unreachable">PC\'ye Bluetooth ile ulaşılamadı (%1$s). PC\'de Bluetooth açık olmalı ve PC ajanında Bluetooth seçili olmalı</string>
+    <string name="bt_pc_closed">PC Bluetooth bağlantısını kapattı</string>
+
+    <!-- Connection -->
+    <string name="conn_unauthorized">Eşleşme geçersiz — PC\'deki QR kodu yeniden okutun</string>
+    <string name="conn_bt_lost">Bluetooth bağlantısı koptu</string>
+    <string name="conn_bt_lost_detail">Bluetooth bağlantısı koptu (%1$s)</string>
+    <string name="conn_usb_missing">USB bağlantısı yok — PC ajanında USB\'yi seçin ve kabloyu kontrol edin</string>
+    <string name="conn_closed_by">%1$s bağlantıyı kapattı</string>
+    <string name="conn_unreachable">%1$s erişilemiyor (%2$s)</string>
+    <string name="ws_invalid_address">Geçersiz adres</string>
+
+    <!-- Status bar / connection states -->
+    <string name="link_unpaired">Eşleşmemiş</string>
+    <string name="link_idle">Bağlantı kesildi</string>
+    <string name="link_idle_hint">Yeniden bağlanmak için dokunun</string>
+    <string name="link_connecting">%1$s · bağlanıyor…</string>
+    <string name="scan_qr_on_pc">PC\'deki QR kodu okutun</string>
+    <string name="action_connect_qr">QR ile bağlan</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_display">Display</string>
+    <string name="nav_health">Health</string>
+    <string name="nav_input">Input</string>
+    <string name="nav_deck">Deck</string>
+    <string name="nav_camera">Kamera</string>
+    <string name="nav_mic">Mikrofon</string>
+
+    <!-- Common -->
+    <string name="action_copy">Kopyala</string>
+    <string name="action_close">Kapat</string>
+    <string name="action_cancel">Vazgeç</string>
+    <string name="action_send">Gönder</string>
+    <string name="badge_live">CANLI</string>
+    <string name="badge_off">KAPALI</string>
+    <string name="badge_offline">ÇEVRİMDIŞI</string>
+    <string name="badge_starting">AÇILIYOR</string>
+    <string name="badge_muted">SESSİZ</string>
+    <string name="badge_front">ÖN</string>
+    <string name="percent">%%%1$d</string>
+    <string name="connect_first">Önce PC\'ye bağlanın.</string>
+    <string name="crash_title">PORTHOLE son açılışta çöktü</string>
+
+    <!-- Screen titles (product names) -->
+    <string name="title_display">Display</string>
+    <string name="title_health">System Health</string>
+    <string name="title_input">Remote Input</string>
+    <string name="title_deck">Control Deck</string>
+    <string name="title_camera">Kamera</string>
+    <string name="title_mic">Mikrofon</string>
+
+    <!-- Home -->
+    <string name="home_menus">Menüler</string>
+    <string name="tile_display_detail">Telefonu ikinci ekran yap</string>
+    <string name="tile_health_detail">CPU, bellek, süreçler</string>
+    <string name="tile_input_detail">Fare ve ekran klavyesi</string>
+    <string name="tile_deck_detail">Medya, ses, ışık, kilit</string>
+    <string name="tile_camera_detail">Ön / arka kamerayı PC\'ye yayınla</string>
+    <string name="tile_mic_detail">Telefonu PC mikrofonu yap</string>
+    <string name="home_scan_new">Yeni QR okut</string>
+    <string name="home_disconnect">Bağlantıyı kes</string>
+    <string name="home_reconnect">Yeniden bağlan</string>
+    <string name="home_pair_hint">PC\'de PORTHOLE Agent\'ı açın, Wi-Fi, USB ya da Bluetooth seçin ve çıkan QR kodu telefonun kamerasıyla okutun.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Genel ayarlar</string>
+    <string name="settings_pointer_speed">İşaretçi hızı</string>
+    <string name="settings_haptics">Dokunsal geri bildirim</string>
+    <string name="settings_haptics_detail">Tuşlara basınca titreşim</string>
+    <string name="settings_keep_screen">Ekranı açık tut</string>
+    <string name="settings_keep_screen_detail">Bağlıyken ekran kararmasın</string>
+    <string name="settings_auto_reconnect">Otomatik yeniden bağlan</string>
+    <string name="settings_auto_reconnect_detail">Bağlantı koparsa tekrar dene</string>
+    <string name="settings_forget">Eşleşmeyi unut</string>
+    <string name="settings_language">Dil</string>
+    <string name="language_system">Sistem varsayılanı</string>
+    <string name="language_en">English</string>
+    <string name="language_tr">Türkçe</string>
+
+    <!-- Toasts -->
+    <string name="toast_not_porthole_qr">Bu bir PORTHOLE QR kodu değil</string>
+    <string name="toast_pairing_with">%1$s ile eşleşiliyor (%2$s)…</string>
+    <string name="toast_scan_first">Önce PC\'deki QR kodu okutun</string>
+    <string name="toast_bt_permission">Bluetooth izni olmadan bağlanılamaz</string>
+    <string name="toast_pairing_forgotten">Eşleşme silindi</string>
+    <string name="toast_not_connected">PC\'ye bağlı değil</string>
+    <plurals name="toast_text_sent">
+        <item quantity="one">Metin gönderildi (%d karakter)</item>
+        <item quantity="other">Metin gönderildi (%d karakter)</item>
+    </plurals>
+    <string name="toast_pc_camera_on">PC kamerayı açtı</string>
+    <string name="toast_pc_camera_off">PC kamerayı kapattı</string>
+    <string name="toast_pc_mic_on">PC mikrofonu açtı</string>
+    <string name="toast_pc_mic_off">PC mikrofonu kapattı</string>
+
+    <!-- Projection modes -->
+    <string name="projection_pc_only">Yalnızca PC ekranı</string>
+    <string name="projection_pc_only_detail">Telefon PC ekranını gösterir, ikinci ekran kapanır</string>
+    <string name="projection_duplicate">Çoğalt</string>
+    <string name="projection_duplicate_detail">Tüm ekranlar aynı görüntüyü gösterir</string>
+    <string name="projection_extend">Genişlet</string>
+    <string name="projection_extend_detail">Telefon masaüstünün devamı olur</string>
+    <string name="projection_second_only">Yalnızca ikinci ekran</string>
+    <string name="projection_second_only_detail">PC ekranı kapanır, görüntü ikinci ekranda</string>
+
+    <!-- Display -->
+    <string name="display_subtitle">Telefonu PC\'nin ikinci ekranı yap</string>
+    <string name="display_mode_label">Yansıtma modu (Win+P)</string>
+    <string name="display_duplicate_fallback">PC\'de ikinci ekran yok → Çoğalt olarak gösteriliyor</string>
+    <string name="display_fullscreen">Tam ekran</string>
+    <string name="display_stop">Durdur</string>
+    <string name="display_gestures">Dokun: tık · Basılı tut: sağ tık · Sürükle: tut-bırak</string>
+    <string name="display_start">Ekranı başlat · %1$s</string>
+    <string name="display_how_title">Nasıl çalışır?</string>
+    <string name="display_how_body">Seçtiğiniz mod PC\'de Win+P ile aynı şekilde uygulanır ve ilgili ekran telefona canlı aktarılır. Genişlet ve Yalnızca ikinci ekran, PC\'de ikinci bir ekran (fiziksel monitör ya da sanal ekran sürücüsü) olmasını gerektirir; yoksa ajan uyarı verir ve ana ekranı gösterir.</string>
+    <string name="display_exit_fullscreen">Tam ekrandan çık</string>
+    <string name="display_pc_screen">PC ekranı</string>
+    <string name="display_waiting">Görüntü bekleniyor…</string>
+
+    <!-- System Health -->
+    <string name="health_subtitle">Canlı telemetri · süreçleri buradan kapatın</string>
+    <string name="health_no_data">Veri yok</string>
+    <string name="health_no_data_body">Masaüstü ajanına bağlanınca CPU, bellek, disk, ağ ve süreç verileri burada canlı akar.</string>
+    <string name="health_kill_title">%1$s kapatılsın mı?</string>
+    <string name="health_kill_body">PID %1$d sonlandırılacak. Kaydedilmemiş veriler kaybolabilir.</string>
+    <string name="health_kill">Kapat</string>
+    <plurals name="health_threads">
+        <item quantity="one">%d iş parçacığı</item>
+        <item quantity="other">%d iş parçacığı</item>
+    </plurals>
+    <string name="health_memory">Bellek</string>
+    <string name="health_disk_all">Disk (tüm sürücüler)</string>
+    <string name="health_disk_io">Disk I/O</string>
+    <string name="health_swap">Swap</string>
+    <string name="health_network">Ağ</string>
+    <string name="health_processes">Aktif Süreçler</string>
+    <string name="health_top_by_cpu">CPU\'ya göre ilk %1$d</string>
+    <string name="uptime_days_hours">%1$dg %2$ds</string>
+    <string name="uptime_hours_minutes">%1$ds %2$ddk</string>
+
+    <!-- Control Deck -->
+    <string name="deck_subtitle">Medya, ses, ekran ışığı ve kısayollar</string>
+    <string name="deck_now_playing">Şimdi çalıyor</string>
+    <string name="deck_paused">Duraklatıldı</string>
+    <string name="deck_unknown_track">Bilinmeyen parça</string>
+    <string name="deck_volume">Ana ses</string>
+    <string name="deck_volume_unavailable">Ses seviyesi okunamadı</string>
+    <string name="deck_brightness">Ekran ışığı</string>
+    <string name="deck_brightness_unavailable">Bu ekranın parlaklığı Windows\'tan ayarlanamıyor</string>
+    <string name="deck_play_pause">Oynat / Duraklat</string>
+    <string name="deck_next">Sonraki</string>
+    <string name="deck_mute">Sesi kapat / aç</string>
+    <string name="deck_screenshot">Ekran görüntüsü</string>
+    <string name="deck_lock">PC\'yi kilitle</string>
+    <string name="deck_calculator">Hesap makinesi</string>
+    <string name="deck_task_manager">Görev Yöneticisi</string>
+    <string name="deck_start_menu">Başlat menüsü</string>
+    <string name="deck_alt_tab">Uygulama değiştir</string>
+    <string name="deck_lock_title">PC kilitlensin mi?</string>
+    <string name="deck_lock_body">Tekrar açmak için PC\'de parolanızı girmeniz gerekecek.</string>
+    <string name="deck_lock_confirm">Kilitle</string>
+
+    <!-- Remote Input -->
+    <string name="input_subtitle_mouse">Dokunmatik yüzey · kaydırma</string>
+    <string name="input_subtitle_keyboard">Windows ekran klavyesi</string>
+    <string name="input_tab_mouse">Fare</string>
+    <string name="input_tab_keyboard">Ekran klavyesi</string>
+    <string name="mouse_left">Sol tık</string>
+    <string name="mouse_middle">Orta</string>
+    <string name="mouse_right">Sağ tık</string>
+    <string name="touchpad">Dokunmatik yüzey</string>
+    <string name="touchpad_hint">Dokun: tık · 2×: çift · Basılı: sağ</string>
+    <string name="scroll_strip">KAYDIR</string>
+    <string name="osk_sticky_hint">Ctrl, Alt, Win, Shift yapışkandır: önce onlara, sonra tuşa dokunun</string>
+    <string name="osk_held">Basılı: %1$s</string>
+    <string name="osk_text_hint">Metin yaz (ç, ğ, ş, ı…)</string>
+
+    <!-- Camera -->
+    <string name="camera_subtitle">Telefon kamerasını PC\'ye yayınla</string>
+    <string name="camera_choice">Kamera seçimi</string>
+    <string name="camera_front">Ön kamera</string>
+    <string name="camera_back">Arka kamera</string>
+    <string name="camera_none">Bu telefonda kamera bulunamadı</string>
+    <string name="camera_start">Yayını başlat</string>
+    <string name="camera_stop">Yayını durdur</string>
+    <string name="camera_switch">Ön / arka kamerayı değiştir</string>
+    <string name="camera_off">Kamera kapalı</string>
+    <string name="camera_hint_disconnected">Önce PC\'ye bağlanın. Kamera, PC\'deki PORTHOLE Agent → Kamera sekmesinde görünür.</string>
+    <string name="camera_hint_active">PC\'deki PORTHOLE Agent → Kamera sekmesinde canlı izleniyor. Kamerayı oradan da açıp kapatabilir, ön/arka değiştirebilirsiniz.</string>
+    <string name="camera_hint_idle">Yayın başlayınca görüntü PC\'deki PORTHOLE Agent → Kamera sekmesinde görünür.</string>
+    <string name="camera_blank">Kamera boş görüntü veriyor. PORTHOLE\'u telefonda açın, kamerayı kapatıp yeniden başlatın.</string>
+    <string name="camera_permission_denied">Kamera izni verilmedi</string>
+    <string name="camera_service_failed">Kamera servisi başlatılamadı: %1$s</string>
+    <string name="camera_missing">%1$s bu telefonda yok</string>
+    <string name="camera_open_failed">Kamera açılamadı: %1$s</string>
+
+    <!-- Microphone -->
+    <string name="mic_subtitle">Telefon mikrofonunu PC\'ye aktar</string>
+    <string name="mic_level">Ses seviyesi</string>
+    <string name="mic_turn_on">Mikrofonu aç</string>
+    <string name="mic_turn_off">Mikrofonu kapat</string>
+    <string name="mic_hint_connected">Ötme olmasın diye ses PC hoparlöründen çalınmaz; yankı engelleme ve gürültü bastırma açıktır. PC\'de sanal ses kablosu (CABLE Input) varsa otomatik seçilir ve telefon Zoom/Teams\'te mikrofon olarak görünür.</string>
+    <string name="mic_permission_denied">Mikrofon izni verilmedi</string>
+    <string name="mic_unsupported_format">Mikrofon bu ses biçimini desteklemiyor</string>
+    <string name="mic_open_failed">Mikrofon açılamadı: %1$s</string>
+    <string name="mic_busy">Mikrofon açılamadı (izin yok ya da başka bir uygulama kullanıyor)</string>
+    <string name="mic_start_failed">Mikrofon başlatılamadı: %1$s</string>
+
+    <!-- QR scanner -->
+    <string name="scan_permission">QR kodu okumak için kamera izni gerekiyor.</string>
+    <string name="scan_allow">Kameraya izin ver</string>
+    <string name="scan_body">PORTHOLE Agent\'ta Wi-Fi, USB ya da Bluetooth seçince QR kod oluşur.</string>
+
+    <!-- Background service notification -->
+    <string name="notif_channel_name">PC bağlantısı</string>
+    <string name="notif_channel_desc">Telefon, PC\'nin kamerası ve mikrofonu olarak kullanılabilir</string>
+    <string name="notif_title">PORTHOLE PC\'ye bağlı</string>
+    <string name="notif_text">Kamera ve mikrofon arka planda da çalışır</string>
+</resources>

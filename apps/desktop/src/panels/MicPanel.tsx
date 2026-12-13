@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import type { Client, MicInfo } from "../types";
 import DevicePicker, { pick } from "./DevicePicker";
+import { useT } from "../i18n";
 
 const POLL_MS = 150;
 
@@ -27,6 +28,7 @@ function useMicInfo(id: number | null) {
 export default function MicPanel({ clients }: { clients: Client[] }) {
   const [selected, setSelected] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const { t } = useT();
   const client = pick(clients, selected);
   const info = useMicInfo(client?.id ?? null);
   const active = client?.mic ?? false;
@@ -52,22 +54,22 @@ export default function MicPanel({ clients }: { clients: Client[] }) {
   return (
     <section className="card">
       <div className="label">
-        Telefon mikrofonu <span className="mono">{active ? "açık" : "kapalı"}</span>
+        {t.phoneMic} <span className="mono">{active ? t.on : t.off}</span>
       </div>
       <DevicePicker clients={clients} selected={client?.id ?? null} onSelect={setSelected} />
 
-      <div className="meter" aria-label="Ses seviyesi">
+      <div className="meter" aria-label={t.soundLevel}>
         <div className="meter-fill" style={{ width: `${Math.round(level * 100)}%` }} />
       </div>
 
       <button className={active ? "btn" : "btn primary"} disabled={!client} onClick={toggle}>
-        {active ? "Mikrofonu durdur" : "Mikrofonu başlat"}
+        {active ? t.stopMic : t.startMic}
       </button>
 
-      <div className="label">PC'de çalınacağı çıkış</div>
+      <div className="label">{t.playOutput}</div>
       <select className="select" value={output} onChange={(e) => chooseOutput(e.target.value)}>
-        <option value="off">Kapalı — PC'de çalma (yalnızca seviye)</option>
-        <option value="default">Windows varsayılanı (hoparlör)</option>
+        <option value="off">{t.outputOff}</option>
+        <option value="default">{t.outputDefault}</option>
         {info?.outputs.map((name, i) => (
           <option key={`${i}-${name}`} value={i}>
             {name}
@@ -76,22 +78,12 @@ export default function MicPanel({ clients }: { clients: Client[] }) {
       </select>
       {error && <p className="note warn">{error}</p>}
       {onSpeakers && (
-        <p className="note warn">
-          Hoparlörden çalmak, mikrofon hoparlörü duyduğunda ötme/yankı yapar. Kulaklık kullanın ya
-          da çıkışı “Kapalı” veya sanal kabloya alın.
-        </p>
+        <p className="note warn">{t.speakersWarn}</p>
       )}
       {cable >= 0 ? (
-        <p className="note ok">
-          Sanal kablo bulundu. Çıkış olarak “{info?.outputs[cable]}” seçerseniz telefon, Zoom /
-          Teams / Discord'da “CABLE Output” mikrofonu olarak görünür.
-        </p>
+        <p className="note ok">{t.cableFound(info?.outputs[cable] ?? "")}</p>
       ) : (
-        <p className="hint">
-          Varsayılan olarak ses PC'de çalınmaz (ötme olmasın diye). Telefonu Zoom / Teams /
-          Discord'da mikrofon olarak kullanmak için bir sanal ses kablosu (ör. VB-CABLE) kurun;
-          “CABLE Input” otomatik seçilir.
-        </p>
+        <p className="hint">{t.cableHint}</p>
       )}
     </section>
   );

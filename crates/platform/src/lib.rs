@@ -77,31 +77,36 @@ mod fallback {
     use super::{Monitor, Topology, VirtualDisplay, VirtualOutput};
     use anyhow::{Result, bail};
 
-    const MSG: &str = "bu işletim sisteminde desteklenmiyor";
+    fn msg() -> String {
+        i18n::tr!(
+            "not supported on this operating system",
+            "bu işletim sisteminde desteklenmiyor"
+        )
+    }
 
     pub fn master_volume() -> Result<f32> {
-        bail!(MSG)
+        bail!(msg())
     }
     pub fn set_master_volume(_level: f32) -> Result<()> {
-        bail!(MSG)
+        bail!(msg())
     }
     pub fn muted() -> Result<bool> {
-        bail!(MSG)
+        bail!(msg())
     }
     pub fn set_muted(_muted: bool) -> Result<()> {
-        bail!(MSG)
+        bail!(msg())
     }
     pub fn brightness() -> Result<u8> {
-        bail!(MSG)
+        bail!(msg())
     }
     pub fn set_brightness(_level: u8) -> Result<()> {
-        bail!(MSG)
+        bail!(msg())
     }
     pub fn lock_workstation() -> Result<()> {
-        bail!(MSG)
+        bail!(msg())
     }
     pub fn set_topology(_t: Topology) -> Result<()> {
-        bail!(MSG)
+        bail!(msg())
     }
     pub fn monitors() -> Vec<Monitor> {
         Vec::new()
@@ -113,7 +118,7 @@ mod fallback {
         Vec::new()
     }
     pub fn use_virtual_outputs(_count: usize) -> Result<Vec<Monitor>> {
-        bail!(MSG)
+        bail!(msg())
     }
     #[derive(Clone)]
     pub struct DisplayLayout;
@@ -121,7 +126,7 @@ mod fallback {
         None
     }
     pub fn restore_layout(_l: &DisplayLayout) -> Result<()> {
-        bail!(MSG)
+        bail!(msg())
     }
 }
 

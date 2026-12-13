@@ -45,14 +45,20 @@ fn elevated(args: &str) -> Result<i32, String> {
     #[cfg(not(target_os = "windows"))]
     {
         let _ = args;
-        Err("yalnızca Windows'ta kurulur".into())
+        Err(i18n::tr!(
+            "can only be installed on Windows",
+            "yalnızca Windows'ta kurulur"
+        ))
     }
 }
 
 /// Registers PORTHOLE Camera from `dll`, elevating when needed. 0 = ok.
 pub fn install_camera(dll: &Path) -> Result<i32, String> {
     if !agent_core::webcam::status().supported {
-        return Err("Sanal kamera Windows 11 gerektirir.".into());
+        return Err(i18n::tr!(
+            "The virtual camera needs Windows 11.",
+            "Sanal kamera Windows 11 gerektirir."
+        ));
     }
     if !is_admin() {
         return elevated(&format!("--install-camera \"{}\"", dll.display()));

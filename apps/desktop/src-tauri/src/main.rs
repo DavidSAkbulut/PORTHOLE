@@ -4,6 +4,8 @@ fn main() {
     // `--install-vdd [dir]`: installs the bundled virtual display driver and
     // exits (used by the installer and by the agent's own elevated retry).
     let args: Vec<String> = std::env::args().collect();
+    // Before anything user-visible, including the elevated install runs.
+    porthole_desktop_lib::init_language();
     // `--install-devices` / `--install-camera`: display driver and webcam in one
     // elevated run (installer hook, first start, Kamera tab).
     if args

@@ -23,7 +23,9 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.davidsakbulut.porthole.R
 import androidx.compose.ui.unit.sp
 import com.davidsakbulut.porthole.keyboard.Key
 import com.davidsakbulut.porthole.keyboard.OskLayout
@@ -63,8 +65,8 @@ fun KeyboardPane(vm: AppViewModel, modifier: Modifier) {
             state.mods.forEach { add(it.name.lowercase().replaceFirstChar(Char::uppercase)) }
         }
         MonoText(
-            if (active.isEmpty()) "Ctrl, Alt, Win, Shift yapışkandır: önce onlara, sonra tuşa dokunun"
-            else "Basılı: ${active.joinToString(" + ")}",
+            if (active.isEmpty()) stringResource(R.string.osk_sticky_hint)
+            else stringResource(R.string.osk_held, active.joinToString(" + ")),
             if (active.isEmpty()) Slate500 else Teal500,
             10.sp,
         )
@@ -121,12 +123,12 @@ private fun TextSender(vm: AppViewModel) {
             modifier = Modifier.weight(1f).clip(shape).background(Navy800).border(1.dp, Navy600, shape)
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             decorationBox = { inner ->
-                if (text.isEmpty()) Text("Metin yaz (ç, ğ, ş, ı…)", color = Slate500, fontSize = 13.sp)
+                if (text.isEmpty()) Text(stringResource(R.string.osk_text_hint), color = Slate500, fontSize = 13.sp)
                 inner()
             },
         )
         Box(
             Modifier.clip(shape).background(Teal500).clickable { send() }.padding(horizontal = 14.dp, vertical = 10.dp),
-        ) { Text("Gönder", color = Navy900, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
+        ) { Text(stringResource(R.string.action_send), color = Navy900, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
     }
 }

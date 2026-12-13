@@ -1,6 +1,7 @@
 package com.davidsakbulut.porthole.data
 
 import android.content.Context
+import com.davidsakbulut.porthole.i18n.Localized
 import com.davidsakbulut.porthole.pairing.Pairing
 
 data class Settings(
@@ -8,11 +9,13 @@ data class Settings(
     val haptics: Boolean = true,
     val keepScreenOn: Boolean = false,
     val autoReconnect: Boolean = true,
+    /** One of [Localized.choices]. */
+    val language: String = Localized.SYSTEM,
 )
 
 /** Remembers the paired PC and the user's settings between launches. */
 class SettingsStore(context: Context) {
-    private val prefs = context.getSharedPreferences("porthole", Context.MODE_PRIVATE)
+    private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     fun loadPairing(): Pairing? {
         val host = prefs.getString("host", null) ?: return null
@@ -47,6 +50,7 @@ class SettingsStore(context: Context) {
         haptics = prefs.getBoolean("haptics", true),
         keepScreenOn = prefs.getBoolean("keep_screen_on", false),
         autoReconnect = prefs.getBoolean("auto_reconnect", true),
+        language = Localized.normalize(prefs.getString(KEY_LANGUAGE, Localized.SYSTEM)),
     )
 
     fun saveSettings(s: Settings) {
@@ -55,6 +59,16 @@ class SettingsStore(context: Context) {
             .putBoolean("haptics", s.haptics)
             .putBoolean("keep_screen_on", s.keepScreenOn)
             .putBoolean("auto_reconnect", s.autoReconnect)
+            .putString(KEY_LANGUAGE, s.language)
             .apply()
+    }
+
+    companion object {
+        private const val PREFS = "porthole"
+        private const val KEY_LANGUAGE = "language"
+
+        /** The stored language choice, readable before any activity or ViewModel exists. */
+        fun language(context: Context): String? =
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_LANGUAGE, Localized.SYSTEM)
     }
 }

@@ -26,3 +26,4 @@ qrcode = { version = "0.14", default-features = false, features = ["svg"] }
 agent-core = { path = "../../../crates/agent-core" }
 platform = { path = "../../../crates/platform" }
 porthole-vcam = { path = "../../../crates/vcam" }
+i18n = { path = "../../../crates/i18n" }

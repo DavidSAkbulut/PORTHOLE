@@ -237,7 +237,11 @@ pub fn machine_dir() -> std::path::PathBuf {
 pub fn install(dll: &Path) -> std::result::Result<std::path::PathBuf, String> {
     let size = std::fs::metadata(dll).map(|m| m.len()).unwrap_or(0);
     if size == 0 {
-        return Err(format!("kamera bileşeni bulunamadı: {}", dll.display()));
+        let dll = dll.display();
+        return Err(i18n::tr!(
+            "camera component not found: {dll}",
+            "kamera bileşeni bulunamadı: {dll}"
+        ));
     }
     let dir = machine_dir();
     std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
@@ -252,7 +256,12 @@ pub fn install(dll: &Path) -> std::result::Result<std::path::PathBuf, String> {
         }
         std::fs::copy(dll, &target).map_err(|e| format!("{}: {e}", target.display()))?;
     }
-    register(&target).map_err(|e| format!("sanal kamera kaydedilemedi: {e}"))?;
+    register(&target).map_err(|e| {
+        i18n::tr!(
+            "could not register the virtual camera: {e}",
+            "sanal kamera kaydedilemedi: {e}"
+        )
+    })?;
     Ok(target)
 }
 

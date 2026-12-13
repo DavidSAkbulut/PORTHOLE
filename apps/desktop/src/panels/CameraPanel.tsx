@@ -3,11 +3,12 @@ import { invoke } from "@tauri-apps/api/core";
 import type { Client, Facing } from "../types";
 import DevicePicker, { pick } from "./DevicePicker";
 import WebcamCard from "./WebcamCard";
+import { useT, type TextKey } from "../i18n";
 
 const POLL_MS = 70;
-const FACINGS: { id: Facing; label: string }[] = [
-  { id: "front", label: "Ön kamera" },
-  { id: "back", label: "Arka kamera" },
+const FACINGS: { id: Facing; label: TextKey }[] = [
+  { id: "front", label: "frontCamera" },
+  { id: "back", label: "backCamera" },
 ];
 
 /** Polls the agent for the phone's newest camera JPEG and shows it. */
@@ -66,6 +67,7 @@ export default function CameraPanel({ clients }: { clients: Client[] }) {
   const [wanted, setWanted] = useState<Facing>("back");
   const [mirror, setMirror] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { t } = useT();
   const client = pick(clients, selected);
   const active = client?.camera != null;
   const { url, fps } = useCameraFrames(client?.id ?? null, active);
@@ -99,16 +101,16 @@ export default function CameraPanel({ clients }: { clients: Client[] }) {
     <>
     <section className="card">
       <div className="label">
-        Telefon kamerası <span className="mono">{active ? `${fps} fps` : "kapalı"}</span>
+        {t.phoneCamera} <span className="mono">{active ? `${fps} fps` : t.off}</span>
       </div>
       <DevicePicker clients={clients} selected={client?.id ?? null} onSelect={setSelected} />
 
       <div className="preview">
         {url ? (
-          <img src={url} alt="Telefon kamerası" className={mirror ? "mirror" : ""} />
+          <img src={url} alt={t.phoneCamera} className={mirror ? "mirror" : ""} />
         ) : (
           <p className="muted center">
-            {active ? "Görüntü bekleniyor…" : "Kamera kapalı. Başlat'a basın."}
+            {active ? t.waitingForPicture : t.cameraOff}
           </p>
         )}
       </div>
@@ -121,7 +123,7 @@ export default function CameraPanel({ clients }: { clients: Client[] }) {
             onClick={() => chooseFacing(f.id)}
             disabled={!client}
           >
-            {f.label}
+            {t[f.label]}
           </button>
         ))}
       </div>
@@ -132,17 +134,16 @@ export default function CameraPanel({ clients }: { clients: Client[] }) {
           disabled={!client}
           onClick={() => send(active ? "stop" : "start", wanted)}
         >
-          {active ? "Kamerayı durdur" : "Kamerayı başlat"}
+          {active ? t.stopCamera : t.startCamera}
         </button>
         <label className="check">
           <input type="checkbox" checked={mirror} onChange={(e) => setMirror(e.target.checked)} />
-          Aynala
+          {t.mirror}
         </label>
       </div>
       {error && <p className="note warn">{error}</p>}
       <p className="hint">
-        İlk kullanımda telefon kamera izni ister. Telefonda PORTHOLE arka plana alınsa da
-        kamera çalışmaya devam eder.
+        {t.cameraHint}
       </p>
     </section>
     <WebcamCard streaming={active} />

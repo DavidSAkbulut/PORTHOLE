@@ -17,6 +17,9 @@ crate-type = ["cdylib", "rlib"]
 # them.
 dll = []
 
+[dependencies]
+i18n = { path = "../i18n" }
+
 [target.'cfg(windows)'.dependencies]
 windows-core = "0.62"
 windows = { version = "0.62", features = [

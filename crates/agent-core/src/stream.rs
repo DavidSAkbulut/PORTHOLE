@@ -5,6 +5,7 @@
 use crate::commands::Reply;
 use crate::state::AppState;
 use axum::extract::ws::Message;
+use i18n::tr;
 use platform::{Monitor, Topology};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -76,9 +77,17 @@ pub fn plan(topology: Topology, monitors: usize, virtual_driver: bool) -> Plan {
     }
 }
 
-pub const NO_SECOND_SCREEN: &str = "PC'de ikinci ekran yok: Windows yalnızca tek ekran görüyor. \
+/// Note for a phone that asked to extend a PC with a single screen.
+pub fn no_second_screen() -> String {
+    tr!(
+        "This PC has no second screen: Windows sees only one display. \
+The phone mirrors the PC screen for now. For real extending, install a virtual display driver \
+(IddCx, e.g. Virtual Display Driver) on the PC; see PORTHOLE Agent → Display tab.",
+        "PC'de ikinci ekran yok: Windows yalnızca tek ekran görüyor. \
 Telefon şimdilik PC ekranını çoğaltıyor. Gerçek genişletme için PC'ye sanal ekran sürücüsü \
-(IddCx, ör. Virtual Display Driver) kurun; PORTHOLE Agent → Ekran sekmesine bakın.";
+(IddCx, ör. Virtual Display Driver) kurun; PORTHOLE Agent → Ekran sekmesine bakın."
+    )
+}
 
 /// How a phone takes part in Display mode.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -118,8 +127,15 @@ impl Pace {
     }
 }
 
-pub const SHARED_SCREEN: &str = "PC'de şimdilik tek sanal ekran var, bu telefon diğer telefonla \
-aynı ekranı gösteriyor. İkinci sanal ekran için PC'yi yeniden başlatın (sürücü 2 ekrana ayarlandı).";
+/// Note for an extending phone that has to share the only virtual screen.
+pub fn shared_screen() -> String {
+    tr!(
+        "The PC has only one virtual screen for now, so this phone shows the same screen as the \
+other phone. Restart the PC for a second virtual screen (the driver is set to 2 screens).",
+        "PC'de şimdilik tek sanal ekran var, bu telefon diğer telefonla \
+aynı ekranı gösteriyor. İkinci sanal ekran için PC'yi yeniden başlatın (sürücü 2 ekrana ayarlandı)."
+    )
+}
 
 /// Gives every extending phone its own virtual monitor: puts as many on the
 /// desktop as phones extend (at most two), takes the rest off and points each
@@ -135,7 +151,7 @@ pub fn arrange(state: &AppState) -> Result<bool, String> {
     let before = platform::monitors();
     if !has_virtual && before.len() < 2 {
         point_all(&targets, before.first().copied());
-        return Err(NO_SECOND_SCREEN.into());
+        return Err(no_second_screen());
     }
     if let Ok(mut slot) = state.layout.lock()
         && slot.is_none()
@@ -160,7 +176,7 @@ pub fn arrange(state: &AppState) -> Result<bool, String> {
     };
     if screens.is_empty() {
         point_all(&targets, platform::monitors().first().copied());
-        return Err(NO_SECOND_SCREEN.into());
+        return Err(no_second_screen());
     }
     for (i, target) in targets.iter().enumerate() {
         if let Ok(mut t) = target.lock() {
@@ -203,11 +219,14 @@ fn apply_mode(
 ) -> (Topology, String, Option<String>) {
     if role == Role::Extender {
         return match arrange(state) {
-            Ok(shared) => (requested, mode, shared.then(|| SHARED_SCREEN.to_string())),
+            Ok(shared) => (requested, mode, shared.then(shared_screen)),
             Err(e) => (
                 Topology::Duplicate,
                 "duplicate".into(),
-                Some(format!("{e} Telefon PC ekranını çoğaltarak gösteriyor.")),
+                Some(tr!(
+                    "{e} The phone mirrors the PC screen.",
+                    "{e} Telefon PC ekranını çoğaltarak gösteriyor."
+                )),
             ),
         };
     }
@@ -222,7 +241,7 @@ fn apply_mode(
         return (
             Topology::Duplicate,
             "duplicate".into(),
-            Some(NO_SECOND_SCREEN.into()),
+            Some(no_second_screen()),
         );
     }
     if plan != Plan::Apply {
@@ -243,7 +262,10 @@ fn apply_mode(
         Err(e) => (
             Topology::Duplicate,
             "duplicate".into(),
-            Some(format!("{e}. Telefon PC ekranını çoğaltarak gösteriyor.")),
+            Some(tr!(
+                "{e}. The phone mirrors the PC screen.",
+                "{e}. Telefon PC ekranını çoğaltarak gösteriyor."
+            )),
         ),
     }
 }
@@ -261,7 +283,10 @@ pub async fn run(
 ) {
     let Some(requested) = Topology::parse(&mode) else {
         let _ = out
-            .send(json(&Reply::err(format!("Bilinmeyen ekran modu: {mode}"))))
+            .send(json(&Reply::err(tr!(
+                "Unknown display mode: {mode}",
+                "Bilinmeyen ekran modu: {mode}"
+            ))))
             .await;
         return;
     };
@@ -282,7 +307,10 @@ pub async fn run(
     };
     let Some(first) = picked else {
         let _ = out
-            .send(json(&Reply::err("Aktif monitör bulunamadı")))
+            .send(json(&Reply::err(tr!(
+                "No active monitor found",
+                "Aktif monitör bulunamadı"
+            ))))
             .await;
         return;
     };

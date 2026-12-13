@@ -1,8 +1,11 @@
 package com.davidsakbulut.porthole.viewmodel
 
 import android.app.Application
+import androidx.annotation.PluralsRes
+import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.davidsakbulut.porthole.R
 import com.davidsakbulut.porthole.audio.MicRecorder
 import com.davidsakbulut.porthole.audio.peakLevel
 import com.davidsakbulut.porthole.camera.CameraController
@@ -10,6 +13,7 @@ import com.davidsakbulut.porthole.camera.Facing
 import com.davidsakbulut.porthole.service.MediaService
 import com.davidsakbulut.porthole.data.Settings
 import com.davidsakbulut.porthole.data.SettingsStore
+import com.davidsakbulut.porthole.i18n.Localized
 import com.davidsakbulut.porthole.model.InputEvent
 import com.davidsakbulut.porthole.model.Notice
 import com.davidsakbulut.porthole.model.RemoteCommand
@@ -32,11 +36,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** Projection modes, in the order of the Windows Win+P panel. */
-enum class ProjectionMode(val wire: String, val title: String, val detail: String) {
-    PC_ONLY("pc_only", "Yalnızca PC ekranı", "Telefon PC ekranını gösterir, ikinci ekran kapanır"),
-    DUPLICATE("duplicate", "Çoğalt", "Tüm ekranlar aynı görüntüyü gösterir"),
-    EXTEND("extend", "Genişlet", "Telefon masaüstünün devamı olur"),
-    SECOND_ONLY("second_only", "Yalnızca ikinci ekran", "PC ekranı kapanır, görüntü ikinci ekranda"),
+enum class ProjectionMode(val wire: String, @StringRes val title: Int, @StringRes val detail: Int) {
+    PC_ONLY("pc_only", R.string.projection_pc_only, R.string.projection_pc_only_detail),
+    DUPLICATE("duplicate", R.string.projection_duplicate, R.string.projection_duplicate_detail),
+    EXTEND("extend", R.string.projection_extend, R.string.projection_extend_detail),
+    SECOND_ONLY("second_only", R.string.projection_second_only, R.string.projection_second_only_detail),
 }
 
 /** Phone camera as shown on the Camera screen. */
@@ -53,7 +57,7 @@ data class MicUi(val active: Boolean = false, val level: Float = 0f, val error: 
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val store = SettingsStore(app)
-    private val connection = ConnectionManager(BluetoothBridge(app))
+    private val connection = ConnectionManager(app, BluetoothBridge(app))
 
     /** Emits when Bluetooth needs the runtime permission before connecting. */
     private val _permissionRequests = Channel<Unit>(Channel.CONFLATED)
@@ -92,19 +96,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Called with the text of a scanned QR code or a `porthole://pair` link. */
     fun pairFromQr(raw: String): Boolean {
         val p = Pairing.parse(raw) ?: run {
-            toast("Bu bir PORTHOLE QR kodu değil", ok = false)
+            toast(str(R.string.toast_not_porthole_qr), ok = false)
             return false
         }
         store.savePairing(p)
         _pairing.value = p
         userDisconnected = false
         connectTo(p)
-        toast("${p.name} ile eşleşiliyor (${p.transportLabel})…")
+        toast(str(R.string.toast_pairing_with, p.name, p.transportLabel))
         return true
     }
 
     fun reconnect() {
-        val p = _pairing.value ?: return toast("Önce PC'deki QR kodu okutun", ok = false)
+        val p = _pairing.value ?: return toast(str(R.string.toast_scan_first), ok = false)
         userDisconnected = false
         connectTo(p)
     }
@@ -125,7 +129,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Called by the activity once the user answered the Bluetooth permission prompt. */
     fun onBluetoothPermission(granted: Boolean) {
-        if (granted) reconnect() else toast("Bluetooth izni olmadan bağlanılamaz", ok = false)
+        if (granted) reconnect() else toast(str(R.string.toast_bt_permission), ok = false)
     }
 
     fun disconnect() {
@@ -144,7 +148,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         MediaService.stop(getApplication())
         _pairing.value = null
         connection.disconnect(unpaired = true)
-        toast("Eşleşme silindi")
+        toast(str(R.string.toast_pairing_forgotten))
     }
 
     private fun onStateChange(state: ConnState) {
@@ -192,13 +196,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val now = android.os.SystemClock.elapsedRealtime()
         if (now - lastOfflineToast < 2500) return
         lastOfflineToast = now
-        toast("PC'ye bağlı değil", ok = false)
+        toast(str(R.string.toast_not_connected), ok = false)
     }
 
     fun button(action: String) = send(InputEvent.ButtonPress(action))
 
     fun typeText(text: String) {
-        if (text.isNotEmpty() && send(InputEvent.TypeText(text))) toast("Metin gönderildi (${text.length} karakter)")
+        if (text.isNotEmpty() && send(InputEvent.TypeText(text))) toast(plural(R.plurals.toast_text_sent, text.length))
     }
 
     fun killProcess(pid: Int) = send(InputEvent.KillProcess(pid))
@@ -209,7 +213,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // ── Camera & microphone ─────────────────────────────────────────────────
 
     private val cameraController = CameraController(app)
-    private val micRecorder = MicRecorder()
+    private val micRecorder = MicRecorder(app)
 
     private val _camera = MutableStateFlow(CameraUi())
     val camera: StateFlow<CameraUi> = _camera.asStateFlow()
@@ -241,7 +245,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         cameraController.available { found -> _camera.update { it.copy(lenses = found) } }
         cameraController.onBlank = {
             viewModelScope.launch {
-                val reason = "Kamera boş görüntü veriyor. PORTHOLE'u telefonda açın, kamerayı kapatıp yeniden başlatın."
+                val reason = str(R.string.camera_blank)
                 _camera.update { it.copy(error = reason) }
                 toast(reason, ok = false)
             }
@@ -253,14 +257,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             is RemoteCommand.Camera -> {
                 val facing = Facing.fromWire(cmd.facing) ?: _camera.value.facing
                 when (cmd.action) {
-                    "start" -> startCamera(facing).also { toast("PC kamerayı açtı") }
-                    "stop" -> stopCamera().also { toast("PC kamerayı kapattı") }
+                    "start" -> startCamera(facing).also { toast(str(R.string.toast_pc_camera_on)) }
+                    "stop" -> stopCamera().also { toast(str(R.string.toast_pc_camera_off)) }
                     "switch" -> switchCamera(facing)
                 }
             }
             is RemoteCommand.Mic -> when (cmd.action) {
-                "start" -> startMic().also { toast("PC mikrofonu açtı") }
-                "stop" -> stopMic().also { toast("PC mikrofonu kapattı") }
+                "start" -> startMic().also { toast(str(R.string.toast_pc_mic_on)) }
+                "stop" -> stopMic().also { toast(str(R.string.toast_pc_mic_off)) }
             }
         }
     }
@@ -275,12 +279,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         when (permission) {
             android.Manifest.permission.CAMERA -> {
                 val facing = pendingCamera.also { pendingCamera = null } ?: return
-                if (granted) startCamera(facing) else cameraFailed("Kamera izni verilmedi")
+                if (granted) startCamera(facing) else cameraFailed(str(R.string.camera_permission_denied))
             }
             android.Manifest.permission.RECORD_AUDIO -> {
                 if (!pendingMic) return
                 pendingMic = false
-                if (granted) startMic() else micFailed("Mikrofon izni verilmedi")
+                if (granted) startMic() else micFailed(str(R.string.mic_permission_denied))
             }
         }
     }
@@ -382,6 +386,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _settings.value = next
         store.saveSettings(next)
     }
+
+    /** Chooses the app language; the activity then applies it (see Localized.apply). */
+    fun setLanguage(language: String) = updateSettings { it.copy(language = Localized.normalize(language)) }
+
+    /** Strings are looked up on every use, so a language change applies at once. */
+    private fun str(@StringRes id: Int, vararg args: Any): String = Localized.string(getApplication(), id, *args)
+
+    private fun plural(@PluralsRes id: Int, count: Int): String =
+        Localized.context(getApplication()).resources.getQuantityString(id, count, count)
 
     fun toast(message: String, ok: Boolean = true) {
         toasts.trySend(Notice(ok, message))

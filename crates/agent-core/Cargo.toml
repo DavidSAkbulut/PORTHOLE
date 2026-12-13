@@ -22,6 +22,7 @@ input = { path = "../input" }
 monitoring = { path = "../monitoring" }
 media = { path = "../media" }
 platform = { path = "../platform" }
+i18n = { path = "../i18n" }
 porthole-vcam = { path = "../vcam" }
 image = { version = "0.25", default-features = false, features = ["jpeg"] }
 

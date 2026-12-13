@@ -130,6 +130,8 @@ pub fn button_action(action: &str) -> bool {
         "copy" => send_combo(&[VK_CONTROL.0, 0x43]),
         "paste" => send_combo(&[VK_CONTROL.0, 0x56]),
         "show_desktop" => send_combo(&[VK_LWIN.0, 0x44]),
+        // Ctrl+Shift+Esc opens Task Manager directly (no secure-desktop menu).
+        "task_manager" => send_combo(&[VK_CONTROL.0, VK_SHIFT.0, VK_ESCAPE.0]),
         _ => return false,
     }
     true

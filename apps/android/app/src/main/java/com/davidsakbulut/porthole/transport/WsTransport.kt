@@ -11,9 +11,10 @@ import java.util.concurrent.TimeUnit
 /**
  * Thin OkHttp WebSocket wrapper. Each [connect] opens a fresh socket; callbacks
  * from a socket that has since been replaced or closed are ignored, so a stale
- * failure can never clobber the state of a newer connection.
+ * failure can never clobber the state of a newer connection. [invalidAddress]
+ * gives the (localized) reason reported for a URL OkHttp cannot parse.
  */
-class WsTransport {
+class WsTransport(private val invalidAddress: () -> String) {
     interface Listener {
         fun onOpen()
         fun onMessage(text: String)
@@ -35,7 +36,7 @@ class WsTransport {
     fun connect(url: String, listener: Listener) {
         close()
         val request = runCatching { Request.Builder().url(url).build() }.getOrElse {
-            listener.onClosed("Geçersiz adres", null)
+            listener.onClosed(invalidAddress(), null)
             return
         }
         ws = client.newWebSocket(request, object : WebSocketListener() {

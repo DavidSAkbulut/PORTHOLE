@@ -5,6 +5,23 @@ All notable changes to PORTHOLE will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **English and Turkish**: the phone app and the PC agent are now in English by default, with
+  Turkish as a full second language. The phone app follows the phone's language and has a
+  Language setting (System default / English / Türkçe) on the Home screen; the PC agent has a
+  language picker in its header and remembers the choice.
+- **Task Manager** button in Control Deck (sends Ctrl+Shift+Esc to the PC).
+
+### Changed
+- The Bluetooth link to the PC is opened first and the app connects only once the PC has
+  answered, so a failed Bluetooth connection shows the real reason (every attempt's error)
+  instead of "Failed to connect to /127.0.0.1:…".
+
+### Removed
+- The Keyboard light button in Control Deck: Windows has no common way to control it.
+
 ## [1.2.2] - 2026-12-11
 
 Re-released: the earlier 1.2.2 builds crashed on opening (the first was also signed with a

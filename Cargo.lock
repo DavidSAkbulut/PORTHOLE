@@ -15,6 +15,7 @@ dependencies = [
  "anyhow",
  "axum",
  "display",
+ "i18n",
  "image",
  "input",
  "media",
@@ -824,6 +825,7 @@ name = "display"
 version = "1.2.2"
 dependencies = [
  "anyhow",
+ "i18n",
  "image",
  "platform",
  "windows 0.58.0",
@@ -1631,6 +1633,10 @@ dependencies = [
  "tower-service",
  "tracing",
 ]
+
+[[package]]
+name = "i18n"
+version = "1.2.2"
 
 [[package]]
 name = "iana-time-zone"
@@ -2826,6 +2832,7 @@ name = "platform"
 version = "1.2.2"
 dependencies = [
  "anyhow",
+ "i18n",
  "serde",
  "sysinfo",
  "windows 0.58.0",
@@ -2894,6 +2901,7 @@ version = "1.2.2"
 dependencies = [
  "agent-core",
  "anyhow",
+ "i18n",
  "platform",
  "porthole-vcam",
  "qrcode",
@@ -2910,6 +2918,7 @@ dependencies = [
 name = "porthole-vcam"
 version = "1.2.2"
 dependencies = [
+ "i18n",
  "windows 0.62.2",
  "windows-core 0.62.2",
 ]
